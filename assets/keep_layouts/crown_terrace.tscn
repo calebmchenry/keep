@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://source/player_spawn.tscn" id="1_spawn"]
+[ext_resource type="PackedScene" path="res://assets/keep_layouts/crown_terrace_world.tscn" id="2_world"]
+
+[sub_resource type="Environment" id="KeepSky"]
+background_mode = 1
+background_color = Color(0.63, 0.7, 0.79, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.82, 0.87, 0.94, 1)
+ambient_light_energy = 0.67
+
+[sub_resource type="StandardMaterial3D" id="SurroundMaterial"]
+albedo_color = Color(0.26, 0.28, 0.26, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="SurroundMesh"]
+material = SubResource("SurroundMaterial")
+size = Vector3(160, 0.3, 180)
+
+[sub_resource type="BoxShape3D" id="SurroundShape"]
+size = Vector3(160, 0.3, 180)
+
+[node name="CrownTerrace" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("KeepSky")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-55, -31, 0)
+light_color = Color(1, 0.97, 0.91, 1)
+light_energy = 0.92
+shadow_enabled = true
+directional_shadow_max_distance = 100.0
+
+[node name="Ground" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.176, 0)
+
+[node name="GroundMesh" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("SurroundMesh")
+
+[node name="GroundCollision" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("SurroundShape")
+
+[node name="Keep" parent="." instance=ExtResource("2_world")]
+
+[node name="PlayerSpawn" parent="." instance=ExtResource("1_spawn")]
+position = Vector3(-16, 0.02, 64)

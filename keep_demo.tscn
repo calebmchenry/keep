@@ -1,0 +1,266 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/keep_layouts/crown_terrace_world.tscn" id="1_keep"]
+[ext_resource type="PackedScene" path="res://source/player_spawn.tscn" id="2_spawn"]
+[ext_resource type="Script" path="res://source/keep_terrain.gd" id="3_terrain"]
+[ext_resource type="Shader" path="res://source/keep_terrain.gdshader" id="4_ground"]
+[ext_resource type="Script" path="res://source/keep_materials.gd" id="5_stonework"]
+[ext_resource type="Texture2D" path="res://assets/textures/grass_albedo.png" id="6_grass"]
+[ext_resource type="Texture2D" path="res://assets/textures/dirt_albedo.png" id="7_dirt"]
+[ext_resource type="Texture2D" path="res://assets/textures/moss_albedo.png" id="8_moss"]
+[ext_resource type="Texture2D" path="res://assets/textures/hewn_stone_road_albedo.png" id="9_paving"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_albedo.png" id="10_rock"]
+[ext_resource type="Script" path="res://source/enemies/enemy_spawner.gd" id="12_spawner"]
+[ext_resource type="PackedScene" path="res://source/npcs/combat_npc.tscn" id="15_npc"]
+[ext_resource type="Script" path="res://source/npcs/castle_defender.gd" id="16_defender"]
+[ext_resource type="PackedScene" path="res://source/pickups/revival_ward.tscn" id="17_revival_ward"]
+[ext_resource type="Script" path="res://source/npcs/npc_interaction.gd" id="18_interaction"]
+[ext_resource type="PackedScene" path="res://source/npcs/skill_vendor.tscn" id="19_vendor"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
+sky_top_color = Color(0.29, 0.49, 0.69, 1)
+sky_horizon_color = Color(0.75, 0.81, 0.83, 1)
+ground_bottom_color = Color(0.38, 0.44, 0.41, 1)
+ground_horizon_color = Color(0.75, 0.81, 0.83, 1)
+sun_angle_max = 10.0
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMaterial")
+
+[sub_resource type="Environment" id="CourtyardSky"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.79, 0.86, 0.95, 1)
+ambient_light_energy = 0.5
+fog_enabled = true
+fog_light_color = Color(0.73, 0.79, 0.81, 1)
+fog_density = 0.004
+fog_sky_affect = 0.25
+
+[sub_resource type="ShaderMaterial" id="GroundMaterial"]
+shader = ExtResource("4_ground")
+shader_parameter/grass = ExtResource("6_grass")
+shader_parameter/dirt = ExtResource("7_dirt")
+shader_parameter/moss = ExtResource("8_moss")
+shader_parameter/paving = ExtResource("9_paving")
+shader_parameter/rock = ExtResource("10_rock")
+
+[node name="KeepDemo" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("CourtyardSky")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-42, -34, 0)
+light_color = Color(1, 0.94, 0.83, 1)
+light_energy = 0.88
+shadow_enabled = true
+directional_shadow_max_distance = 100.0
+
+[node name="Terrain" type="StaticBody3D" parent="."]
+script = ExtResource("3_terrain")
+foundation_half_size = Vector2(42.65, 60.65)
+gate_positions_x = PackedFloat32Array(-16, 16)
+gate_front_z = 59.25
+gate_sill_height = -0.02
+
+[node name="Mesh" type="MeshInstance3D" parent="Terrain"]
+material_override = SubResource("GroundMaterial")
+
+[node name="Collision" type="CollisionShape3D" parent="Terrain"]
+
+[node name="Keep" parent="." instance=ExtResource("1_keep")]
+script = ExtResource("5_stonework")
+
+[node name="Defenders" type="Node3D" parent="."]
+
+[node name="Healer" parent="Defenders" instance=ExtResource("15_npc")]
+position = Vector3(3, 0.1, 38.5)
+script = ExtResource("16_defender")
+role = 3
+
+[node name="WaveInteraction" type="Node3D" parent="Defenders/Healer"]
+script = ExtResource("18_interaction")
+
+[node name="Prompt" type="Label3D" parent="Defenders/Healer/WaveInteraction"]
+visible = false
+position = Vector3(0, 2.15, 0)
+billboard = 1
+modulate = Color(1, 0.85, 0.52, 1)
+outline_modulate = Color(0.04, 0.045, 0.06, 1)
+text = "F"
+font_size = 64
+outline_size = 16
+pixel_size = 0.0075
+
+[node name="King" parent="Defenders" instance=ExtResource("15_npc")]
+position = Vector3(0, 3.86, -42)
+rotation = Vector3(0, 3.141593, 0)
+script = ExtResource("16_defender")
+max_health = 220.0
+
+[node name="KingWestGuard" parent="Defenders" instance=ExtResource("15_npc")]
+position = Vector3(-2.25, 3.86, -41.25)
+rotation = Vector3(0, 3.141593, 0)
+script = ExtResource("16_defender")
+walk_speed = 3.1
+role = 1
+max_health = 85.0
+
+[node name="KingEastGuard" parent="Defenders" instance=ExtResource("15_npc")]
+position = Vector3(2.25, 3.86, -41.25)
+rotation = Vector3(0, 3.141593, 0)
+script = ExtResource("16_defender")
+walk_speed = 3.1
+role = 1
+max_health = 85.0
+
+[node name="WestGuard" parent="Defenders" instance=ExtResource("15_npc")]
+position = Vector3(-18.5, 0.06, 48.5)
+rotation = Vector3(0, 3.141593, 0)
+script = ExtResource("16_defender")
+walk_speed = 3.1
+role = 1
+max_health = 85.0
+
+[node name="WestInnerGuard" parent="Defenders" instance=ExtResource("15_npc")]
+position = Vector3(-13.5, 0.06, 48.5)
+rotation = Vector3(0, 3.141593, 0)
+script = ExtResource("16_defender")
+walk_speed = 3.1
+role = 1
+max_health = 85.0
+
+[node name="WestArcher" parent="Defenders" instance=ExtResource("15_npc")]
+position = Vector3(-20, 0.06, 45)
+rotation = Vector3(0, 3.141593, 0)
+script = ExtResource("16_defender")
+role = 2
+max_health = 65.0
+
+[node name="WestInnerArcher" parent="Defenders" instance=ExtResource("15_npc")]
+position = Vector3(-12, 0.06, 45)
+rotation = Vector3(0, 3.141593, 0)
+script = ExtResource("16_defender")
+role = 2
+max_health = 65.0
+
+[node name="WestGateOuterArcher" parent="Defenders" instance=ExtResource("15_npc")]
+position = Vector3(-17, 3.71, 58.48)
+rotation = Vector3(0, 3.141593, 0)
+script = ExtResource("16_defender")
+role = 2
+max_health = 65.0
+archer_target_height_tolerance = 6.0
+
+[node name="WestGateInnerArcher" parent="Defenders" instance=ExtResource("15_npc")]
+position = Vector3(-15, 3.71, 58.48)
+rotation = Vector3(0, 3.141593, 0)
+script = ExtResource("16_defender")
+role = 2
+max_health = 65.0
+archer_target_height_tolerance = 6.0
+
+[node name="EastGuard" parent="Defenders" instance=ExtResource("15_npc")]
+position = Vector3(18.5, 0.06, 48.5)
+rotation = Vector3(0, 3.141593, 0)
+script = ExtResource("16_defender")
+walk_speed = 3.1
+role = 1
+max_health = 85.0
+
+[node name="EastInnerGuard" parent="Defenders" instance=ExtResource("15_npc")]
+position = Vector3(13.5, 0.06, 48.5)
+rotation = Vector3(0, 3.141593, 0)
+script = ExtResource("16_defender")
+walk_speed = 3.1
+role = 1
+max_health = 85.0
+
+[node name="EastArcher" parent="Defenders" instance=ExtResource("15_npc")]
+position = Vector3(20, 0.06, 45)
+rotation = Vector3(0, 3.141593, 0)
+script = ExtResource("16_defender")
+role = 2
+max_health = 65.0
+
+[node name="EastInnerArcher" parent="Defenders" instance=ExtResource("15_npc")]
+position = Vector3(12, 0.06, 45)
+rotation = Vector3(0, 3.141593, 0)
+script = ExtResource("16_defender")
+role = 2
+max_health = 65.0
+
+[node name="EastGateInnerArcher" parent="Defenders" instance=ExtResource("15_npc")]
+position = Vector3(15, 3.71, 58.48)
+rotation = Vector3(0, 3.141593, 0)
+script = ExtResource("16_defender")
+role = 2
+max_health = 65.0
+archer_target_height_tolerance = 6.0
+
+[node name="EastGateOuterArcher" parent="Defenders" instance=ExtResource("15_npc")]
+position = Vector3(17, 3.71, 58.48)
+rotation = Vector3(0, 3.141593, 0)
+script = ExtResource("16_defender")
+role = 2
+max_health = 65.0
+archer_target_height_tolerance = 6.0
+
+[node name="SkillVendor" parent="." instance=ExtResource("19_vendor")]
+position = Vector3(-3, 0.04, 38.5)
+rotation = Vector3(0, -0.58, 0)
+
+[node name="EnemySpawner" type="Node3D" parent="." node_paths=PackedStringArray("spawn_points", "spawn_routes", "objective", "healer_interaction", "skill_vendor")]
+script = ExtResource("12_spawner")
+spawn_points = [NodePath("WestSpawn"), NodePath("EastSpawn"), NodePath("WestFarSpawn")]
+spawn_routes = [NodePath("../Keep/GameplayMarkers/WestRoute"), NodePath("../Keep/GameplayMarkers/EastRoute"), NodePath("../Keep/GameplayMarkers/WestRoute")]
+objective = NodePath("../Defenders/King/Hitbox")
+healer_interaction = NodePath("../Defenders/Healer/WaveInteraction")
+skill_vendor = NodePath("../SkillVendor")
+
+[node name="WestSpawn" type="Marker3D" parent="EnemySpawner"]
+position = Vector3(-17, 0.08, 80)
+
+[node name="EastSpawn" type="Marker3D" parent="EnemySpawner"]
+position = Vector3(17, -0.38, 83)
+
+[node name="WestFarSpawn" type="Marker3D" parent="EnemySpawner"]
+position = Vector3(-15, 0.96, 89)
+
+[node name="SpawnTimer" type="Timer" parent="EnemySpawner"]
+process_callback = 0
+one_shot = true
+
+[node name="SpawnStatus" type="CanvasLayer" parent="EnemySpawner"]
+layer = 1
+
+[node name="WaveStatus" type="Label" parent="EnemySpawner/SpawnStatus"]
+visible = false
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 4.0
+offset_bottom = 30.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.78, 0.39, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.045, 0.06, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+
+[node name="RevivalWard" parent="." node_paths=PackedStringArray("defenders") instance=ExtResource("17_revival_ward")]
+position = Vector3(-16, 0, 71)
+defenders = NodePath("../Defenders")
+
+[node name="PlayerSpawn" parent="." node_paths=PackedStringArray("king", "skill_vendor") instance=ExtResource("2_spawn")]
+position = Vector3(0, 0.1, 34)
+rotation = Vector3(0, 3.141593, 0)
+camera_pitch_offset = 0.12
+king = NodePath("../Defenders/King")
+skill_vendor = NodePath("../SkillVendor")
+title_scene_path = "res://source/title/title_screen.tscn"
+
+[connection signal="all_waves_cleared" from="EnemySpawner" to="PlayerSpawn" method="show_victory"]
+[connection signal="enemy_killed" from="EnemySpawner" to="PlayerSpawn" method="award_kill_gold"]

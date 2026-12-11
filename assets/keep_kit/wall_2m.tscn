@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/keep_kit/meshes/wall_2m.glb" id="1_model"]
+[ext_resource type="ConcavePolygonShape3D" path="res://assets/keep_kit/collision/wall_2m.res" id="2_shell"]
+
+[node name="Wall2m" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Collision" type="StaticBody3D" parent="."]
+
+[node name="Stonework" type="CollisionShape3D" parent="Collision"]
+shape = ExtResource("2_shell")

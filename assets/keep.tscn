@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/keep.glb" id="1_model"]
+[ext_resource type="ConcavePolygonShape3D" path="res://assets/keep_collision.res" id="2_shell"]
+
+[sub_resource type="ConvexPolygonShape3D" id="CourtyardRamp"]
+points = PackedVector3Array(-5.715, -0.025, 3.25, -4.085, -0.025, 3.25, -5.715, 0, 3.25, -4.085, 0, 3.25, -5.715, -0.025, -3.18, -4.085, -0.025, -3.18, -5.715, 3.65, -3.18, -4.085, 3.65, -3.18, -5.715, 3.65, -2.58, -4.085, 3.65, -2.58)
+
+[sub_resource type="ConvexPolygonShape3D" id="StairCurb"]
+points = PackedVector3Array(-0.09, 0, 3.19, 0.09, 0, 3.19, -0.09, 0.24, 3.19, 0.09, 0.24, 3.19, -0.09, 0, -2.87, 0.09, 0, -2.87, -0.09, 3.81, -2.87, 0.09, 3.81, -2.87)
+
+[sub_resource type="ConvexPolygonShape3D" id="WestRamp"]
+points = PackedVector3Array(-2.61, 3.625, -4.315, -2.61, 3.625, -5.685, -2.61, 3.65, -4.315, -2.61, 3.65, -5.685, -6.11, 3.625, -4.315, -6.11, 3.625, -5.685, -6.11, 5.85, -4.315, -6.11, 5.85, -5.685, -5.62, 5.85, -4.315, -5.62, 5.85, -5.685)
+
+[sub_resource type="ConvexPolygonShape3D" id="EastRamp"]
+points = PackedVector3Array(3.3, 3.625, -4.315, 3.3, 3.625, -5.685, 3.3, 3.65, -4.315, 3.3, 3.65, -5.685, 6.13, 3.625, -4.315, 6.13, 3.625, -5.685, 6.13, 5.28, -4.315, 6.13, 5.28, -5.685, 5.63, 5.28, -4.315, 5.63, 5.28, -5.685)
+
+[node name="Keep" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Collision" type="StaticBody3D" parent="."]
+
+[node name="Stonework" type="CollisionShape3D" parent="Collision"]
+shape = ExtResource("2_shell")
+
+[node name="CourtyardStair" type="CollisionShape3D" parent="Collision"]
+shape = SubResource("CourtyardRamp")
+
+[node name="CourtyardStairWestCurb" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-5.715, 0, 0)
+shape = SubResource("StairCurb")
+
+[node name="CourtyardStairEastCurb" type="CollisionShape3D" parent="Collision"]
+position = Vector3(-4.085, 0, 0)
+shape = SubResource("StairCurb")
+
+[node name="WestTowerStair" type="CollisionShape3D" parent="Collision"]
+shape = SubResource("WestRamp")
+
+[node name="EastTowerStair" type="CollisionShape3D" parent="Collision"]
+shape = SubResource("EastRamp")

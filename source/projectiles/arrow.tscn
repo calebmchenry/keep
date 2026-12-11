@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="ShaftMaterial"]
+albedo_color = Color(0.84, 0.57, 0.28, 1)
+
+[sub_resource type="StandardMaterial3D" id="TipMaterial"]
+albedo_color = Color(0.76, 0.79, 0.81, 1)
+metallic = 0.6
+
+[sub_resource type="StandardMaterial3D" id="FletchingMaterial"]
+albedo_color = Color(1.0, 0.88, 0.67, 1)
+shading_mode = 0
+
+[sub_resource type="CylinderMesh" id="ShaftMesh"]
+material = SubResource("ShaftMaterial")
+top_radius = 0.019
+bottom_radius = 0.019
+height = 0.72
+radial_segments = 8
+
+[sub_resource type="CylinderMesh" id="TipMesh"]
+material = SubResource("TipMaterial")
+top_radius = 0.0
+bottom_radius = 0.043
+height = 0.13
+radial_segments = 4
+
+[sub_resource type="BoxMesh" id="FletchingMesh"]
+material = SubResource("FletchingMaterial")
+size = Vector3(0.115, 0.022, 0.19)
+
+[node name="Arrow" type="Node3D"]
+
+[node name="Shaft" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0.46)
+rotation = Vector3(-1.570796, 0, 0)
+mesh = SubResource("ShaftMesh")
+
+[node name="Tip" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0.065)
+rotation = Vector3(-1.570796, 0, 0)
+mesh = SubResource("TipMesh")
+
+[node name="Fletching" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0.72)
+mesh = SubResource("FletchingMesh")
+
+[node name="FletchingCross" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0.72)
+rotation = Vector3(0, 0, 1.570796)
+mesh = SubResource("FletchingMesh")

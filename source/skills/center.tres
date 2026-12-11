@@ -1,0 +1,16 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://source/skills/restore_resource_skill.gd" id="1_restore"]
+[ext_resource type="Texture2D" path="res://assets/skill_icons/center.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_restore")
+display_name = "Center"
+description = "Restore 25 Spirit."
+icon = ExtResource("2_icon")
+cost_pool = 1
+cost = 18.0
+cast_time = 0.5
+cooldown = 2.2
+restored_pool = 2
+restored_amount = 25.0

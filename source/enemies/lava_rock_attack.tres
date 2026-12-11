@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="LavaRockAttack" format=3]
+
+[ext_resource type="Script" path="res://source/enemies/lava_rock_attack.gd" id="1_attack"]
+[ext_resource type="Script" path="res://source/projectiles/projectile_damage.gd" id="2_damage"]
+
+[sub_resource type="Resource" id="LavaRockImpact"]
+script = ExtResource("2_damage")
+damage = 40.0
+blast_radius = 3.0
+check_actor_origin = true
+
+[resource]
+script = ExtResource("1_attack")
+impact = SubResource("LavaRockImpact")
+cast_animation = &"body/throw"
+display_name = "Lava Rock"
+cast_time = 0.27
+after_cast = 0.36
+cooldown = 3.0
+auto_attack = true

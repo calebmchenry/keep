@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/keep_kit/meshes/tower_stair.glb" id="1_model"]
+[ext_resource type="ConcavePolygonShape3D" path="res://assets/keep_kit/collision/tower_stair.res" id="2_shell"]
+
+[sub_resource type="ConvexPolygonShape3D" id="Ramp1"]
+points = PackedVector3Array(-2.0, 3.56, -1.04, -2.0, 3.65, -1.04, 1.42, 5.45, -0.8861, 2.0, 5.45, -0.86, 2.0, 3.56, -0.86, -2.0, 3.56, 1.04, -2.0, 3.65, 1.04, 1.42, 5.45, 0.8861, 2.0, 5.45, 0.86, 2.0, 3.56, 0.86)
+
+[node name="TowerStair" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Collision" type="StaticBody3D" parent="."]
+
+[node name="Stonework" type="CollisionShape3D" parent="Collision"]
+shape = ExtResource("2_shell")
+
+[node name="StairRamp1" type="CollisionShape3D" parent="Collision"]
+shape = SubResource("Ramp1")

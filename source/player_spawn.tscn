@@ -1,0 +1,261 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://source/player_spawn.gd" id="1_spawn"]
+[ext_resource type="Texture2D" path="res://assets/class_icons/warrior.png" id="2_warrior"]
+[ext_resource type="Texture2D" path="res://assets/class_icons/ranger.png" id="3_ranger"]
+[ext_resource type="Texture2D" path="res://assets/class_icons/caster.png" id="4_caster"]
+[ext_resource type="PackedScene" path="res://source/skills/skill_shop.tscn" id="5_skill_shop"]
+
+[sub_resource type="StyleBoxFlat" id="Panel"]
+content_margin_left = 32.0
+content_margin_top = 28.0
+content_margin_right = 32.0
+content_margin_bottom = 32.0
+bg_color = Color(0.079, 0.085, 0.1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.36, 0.34, 0.29, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 20
+
+[sub_resource type="StyleBoxFlat" id="Normal"]
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 12.0
+bg_color = Color(0.12, 0.13, 0.15, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.25, 0.25, 0.26, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="Hover"]
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 12.0
+bg_color = Color(0.16, 0.17, 0.2, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.51, 0.46, 0.34, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="Focus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.78, 0.39, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="Theme" id="MenuTheme"]
+Button/font_sizes/font_size = 22
+Button/styles/focus = SubResource("Focus")
+Button/styles/hover = SubResource("Hover")
+Button/styles/normal = SubResource("Normal")
+Button/styles/pressed = SubResource("Normal")
+ClassChoice/base_type = &"Button"
+ClassChoice/constants/h_separation = 8
+ClassChoice/constants/icon_max_width = 120
+
+[node name="PlayerSpawn" type="Marker3D"]
+process_mode = 3
+script = ExtResource("1_spawn")
+
+[node name="RespawnTimer" type="Timer" parent="."]
+process_mode = 1
+wait_time = 10.0
+one_shot = true
+
+[node name="SkillShop" parent="." instance=ExtResource("5_skill_shop")]
+
+[node name="RespawnStatus" type="CanvasLayer" parent="."]
+layer = 1
+
+[node name="Countdown" type="Label" parent="RespawnStatus"]
+visible = false
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 30.0
+offset_bottom = 60.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.92, 0.85, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.045, 0.06, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 1
+
+[node name="ClassSelection" type="CanvasLayer" parent="."]
+layer = 2
+
+[node name="Backdrop" type="ColorRect" parent="ClassSelection"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.041, 0.046, 0.059, 1)
+
+[node name="Center" type="CenterContainer" parent="ClassSelection/Backdrop"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="ClassSelection/Backdrop/Center"]
+layout_mode = 2
+theme = SubResource("MenuTheme")
+theme_override_styles/panel = SubResource("Panel")
+
+[node name="Content" type="VBoxContainer" parent="ClassSelection/Backdrop/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 22
+
+[node name="Title" type="Label" parent="ClassSelection/Backdrop/Center/Panel/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.92, 0.85, 1)
+theme_override_font_sizes/font_size = 32
+text = "Choose your class"
+horizontal_alignment = 1
+
+[node name="Classes" type="HBoxContainer" parent="ClassSelection/Backdrop/Center/Panel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Warrior" type="Button" parent="ClassSelection/Backdrop/Center/Panel/Content/Classes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(148, 180)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ClassChoice"
+text = "Warrior"
+icon = ExtResource("2_warrior")
+expand_icon = true
+icon_alignment = 1
+vertical_icon_alignment = 0
+
+[node name="Ranger" type="Button" parent="ClassSelection/Backdrop/Center/Panel/Content/Classes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(148, 180)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ClassChoice"
+text = "Ranger"
+icon = ExtResource("3_ranger")
+expand_icon = true
+icon_alignment = 1
+vertical_icon_alignment = 0
+
+[node name="Caster" type="Button" parent="ClassSelection/Backdrop/Center/Panel/Content/Classes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(148, 180)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_type_variation = &"ClassChoice"
+text = "Caster"
+icon = ExtResource("4_caster")
+expand_icon = true
+icon_alignment = 1
+vertical_icon_alignment = 0
+
+[node name="ClassBack" type="Button" parent="ClassSelection/Backdrop/Center/Panel/Content"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(170, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 16
+text = "Back to title"
+flat = true
+
+[node name="PauseMenu" type="CanvasLayer" parent="."]
+layer = 2
+visible = false
+
+[node name="Backdrop" type="ColorRect" parent="PauseMenu"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.041, 0.046, 0.059, 0.7)
+
+[node name="Center" type="CenterContainer" parent="PauseMenu/Backdrop"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="PauseMenu/Backdrop/Center"]
+layout_mode = 2
+theme = SubResource("MenuTheme")
+theme_override_styles/panel = SubResource("Panel")
+
+[node name="Content" type="VBoxContainer" parent="PauseMenu/Backdrop/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="PauseTitle" type="Label" parent="PauseMenu/Backdrop/Center/Panel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.92, 0.85, 1)
+theme_override_font_sizes/font_size = 32
+text = "Paused"
+horizontal_alignment = 1
+
+[node name="ResultDetail" type="Label" parent="PauseMenu/Backdrop/Center/Panel/Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.76, 0.68, 1)
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+
+[node name="Restart" type="Button" parent="PauseMenu/Backdrop/Center/Panel/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(228, 56)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "Restart"
+
+[node name="ReturnToTitle" type="Button" parent="PauseMenu/Backdrop/Center/Panel/Content"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(228, 46)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "Back to title"
+
+[node name="ResumeHint" type="Label" parent="PauseMenu/Backdrop/Center/Panel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.71, 0.70, 0.66, 1)
+theme_override_font_sizes/font_size = 16
+text = "Esc to resume"
+horizontal_alignment = 1

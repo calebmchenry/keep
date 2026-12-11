@@ -1,0 +1,150 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://source/player.gd" id="1_player"]
+[ext_resource type="Script" path="res://source/player_resources.gd" id="2_resources"]
+[ext_resource type="PackedScene" path="res://assets/characters/x_bot.fbx" id="3_x_bot"]
+[ext_resource type="AnimationLibrary" path="res://assets/characters/animations/walk.fbx" id="4_walk"]
+[ext_resource type="AnimationLibrary" path="res://assets/characters/animations/run.fbx" id="5_run"]
+[ext_resource type="AnimationLibrary" path="res://assets/characters/animations/sprint.fbx" id="6_sprint"]
+[ext_resource type="Script" path="res://source/skills/player_skills.gd" id="7_skills"]
+[ext_resource type="PackedScene" path="res://source/skills/skill_hud.tscn" id="12_skill_hud"]
+[ext_resource type="Script" path="res://source/projectiles/projectile_aim.gd" id="13_aim"]
+[ext_resource type="Script" path="res://source/projectiles/combat_hitbox.gd" id="14_hitbox"]
+[ext_resource type="Script" path="res://source/skills/player_skill_movement.gd" id="16_skill_movement"]
+[ext_resource type="Script" path="res://source/displacement/displacement_receiver.gd" id="17_displacement"]
+[ext_resource type="Script" path="res://source/movement_speed.gd" id="18_speed"]
+[ext_resource type="Script" path="res://source/locomotion_animation.gd" id="19_locomotion"]
+[ext_resource type="Script" path="res://source/combat_numbers.gd" id="20_combat_numbers"]
+[ext_resource type="AnimationLibrary" path="res://assets/characters/animations/strafe_left.fbx" id="20_strafe_left"]
+[ext_resource type="AnimationLibrary" path="res://assets/characters/animations/strafe_right.fbx" id="21_strafe_right"]
+[ext_resource type="Shader" path="res://source/skills/ground_marker.gdshader" id="22_ground_marker"]
+[ext_resource type="AnimationLibrary" path="res://assets/characters/animations/death.fbx" id="23_death"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
+radius = 0.4
+height = 1.7
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ground_marker"]
+shader = ExtResource("22_ground_marker")
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ground_marker"]
+material = SubResource("ShaderMaterial_ground_marker")
+size = Vector2(1.3, 1.3)
+
+[node name="Player" type="CharacterBody3D" node_paths=PackedStringArray("camera_pitch")]
+collision_layer = 2
+script = ExtResource("1_player")
+camera_pitch = NodePath("CameraYaw/CameraPitch")
+
+[node name="Resources" type="Node" parent="."]
+script = ExtResource("2_resources")
+team = 1
+
+[node name="MovementSpeed" type="Node" parent="." node_paths=PackedStringArray("resources")]
+script = ExtResource("18_speed")
+resources = NodePath("../Resources")
+
+[node name="Skills" type="Node" parent="." node_paths=PackedStringArray("resources", "aim")]
+process_physics_priority = 1
+script = ExtResource("7_skills")
+resources = NodePath("../Resources")
+aim = NodePath("../ProjectileAim")
+require_auto_attack_target = true
+
+[node name="SkillMovement" type="Node" parent="." node_paths=PackedStringArray("resources", "displacement", "facing")]
+script = ExtResource("16_skill_movement")
+resources = NodePath("../Resources")
+displacement = NodePath("../DisplacementReceiver")
+facing = NodePath("../Facing")
+
+[node name="SkillHUD" parent="." node_paths=PackedStringArray("skills", "aim") instance=ExtResource("12_skill_hud")]
+skills = NodePath("../Skills")
+aim = NodePath("../ProjectileAim")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.85, 0)
+shape = SubResource("CapsuleShape3D_player")
+
+[node name="CombatHitbox" type="Area3D" parent="." node_paths=PackedStringArray("resources", "actor")]
+position = Vector3(0, 0.85, 0)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("14_hitbox")
+display_name = "Player"
+resources = NodePath("../Resources")
+actor = NodePath("..")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CombatHitbox"]
+shape = SubResource("CapsuleShape3D_player")
+
+[node name="ProjectileAim" type="Marker3D" parent="." node_paths=PackedStringArray("resources", "camera", "target_marker", "ground_marker")]
+position = Vector3(0, 1.35, 0)
+script = ExtResource("13_aim")
+resources = NodePath("../Resources")
+camera = NodePath("../CameraYaw/CameraPitch/Camera3D")
+target_marker = NodePath("TargetMarker")
+ground_marker = NodePath("GroundMarker")
+
+[node name="TargetMarker" type="Label3D" parent="ProjectileAim"]
+visible = false
+top_level = true
+billboard = 1
+modulate = Color(1, 0.78, 0.39, 1)
+text = "▼"
+font_size = 42
+outline_size = 8
+pixel_size = 0.006
+
+[node name="GroundMarker" type="MeshInstance3D" parent="ProjectileAim"]
+visible = false
+top_level = true
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_ground_marker")
+
+[node name="Facing" type="Node3D" parent="."]
+
+[node name="Visual" type="Node3D" parent="Facing"]
+
+[node name="MeleeOrigin" type="Marker3D" parent="Facing/Visual"]
+position = Vector3(0, 0.85, 0)
+
+[node name="XBot" parent="Facing/Visual" instance=ExtResource("3_x_bot")]
+rotation = Vector3(0, 3.141593, 0)
+scale = Vector3(0.95, 0.95, 0.95)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Facing/Visual"]
+root_node = NodePath("../XBot")
+callback_mode_process = 0
+deterministic = true
+libraries = {
+&"death": ExtResource("23_death"),
+&"run": ExtResource("5_run"),
+&"sprint": ExtResource("6_sprint"),
+&"strafe_left": ExtResource("20_strafe_left"),
+&"strafe_right": ExtResource("21_strafe_right"),
+&"walk": ExtResource("4_walk")
+}
+playback_default_blend_time = 0.12
+script = ExtResource("19_locomotion")
+
+[node name="CameraYaw" type="Node3D" parent="."]
+position = Vector3(0, 1.3, 0)
+
+[node name="CameraPitch" type="SpringArm3D" parent="CameraYaw"]
+rotation = Vector3(-0.3, 0, 0)
+spring_length = 5.25
+margin = 0.15
+
+[node name="Camera3D" type="Camera3D" parent="CameraYaw/CameraPitch"]
+current = true
+fov = 65.0
+
+[node name="DisplacementReceiver" type="Node3D" parent="." node_paths=PackedStringArray("resources")]
+script = ExtResource("17_displacement")
+resources = NodePath("../Resources")
+
+[node name="CombatNumbers" type="Marker3D" parent="." node_paths=PackedStringArray("resources")]
+position = Vector3(0, 1.95, 0)
+script = ExtResource("20_combat_numbers")
+resources = NodePath("../Resources")

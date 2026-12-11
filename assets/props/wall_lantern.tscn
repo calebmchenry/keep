@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/props/wall_lantern.glb" id="1_model"]
+
+[node name="WallLantern" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Ironwork" parent="Model" index="0"]
+cast_shadow = 0
+
+[node name="MicaPanes" parent="Model" index="1"]
+cast_shadow = 0
+
+[node name="LanternLight" type="OmniLight3D" parent="."]
+position = Vector3(0, -0.015, 0.279)
+light_color = Color(1, 0.63, 0.31, 1)
+light_energy = 0.22
+shadow_enabled = true
+shadow_bias = 0.025
+shadow_normal_bias = 0.25
+omni_range = 4.0
+omni_attenuation = 2.1
+
+[editable path="Model"]

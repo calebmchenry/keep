@@ -1,0 +1,298 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://source/player_spawn.tscn" id="1_spawn"]
+[ext_resource type="PackedScene" path="res://assets/keep_layouts/geometry/banner_court.glb" id="2_scenery"]
+[ext_resource type="ConcavePolygonShape3D" path="res://assets/keep_layouts/geometry/banner_court_collision.res" id="3_collision"]
+[ext_resource type="PackedScene" path="res://assets/keep_kit/buttress.tscn" id="buttress"]
+[ext_resource type="PackedScene" path="res://assets/keep_kit/courtyard_stair.tscn" id="courtyard_stair"]
+[ext_resource type="PackedScene" path="res://assets/keep_kit/tower_corner.tscn" id="tower_corner"]
+[ext_resource type="PackedScene" path="res://assets/keep_kit/tower_stair.tscn" id="tower_stair"]
+[ext_resource type="PackedScene" path="res://assets/keep_kit/wall_4m.tscn" id="wall_4m"]
+[ext_resource type="PackedScene" path="res://assets/keep_kit/wall_corner.tscn" id="wall_corner"]
+[ext_resource type="PackedScene" path="res://assets/keep_kit/wall_gate.tscn" id="wall_gate"]
+[ext_resource type="PackedScene" path="res://assets/keep_kit/wall_landing.tscn" id="wall_landing"]
+
+[sub_resource type="Environment" id="KeepSky"]
+background_mode = 1
+background_color = Color(0.66, 0.7, 0.74, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.82, 0.87, 0.94, 1)
+ambient_light_energy = 0.67
+
+[sub_resource type="StandardMaterial3D" id="SurroundMaterial"]
+albedo_color = Color(0.26, 0.28, 0.26, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="SurroundMesh"]
+material = SubResource("SurroundMaterial")
+size = Vector3(100, 0.3, 100)
+
+[sub_resource type="BoxShape3D" id="SurroundShape"]
+size = Vector3(100, 0.3, 100)
+
+[node name="BannerCourt" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("KeepSky")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-55, -31, 0)
+light_color = Color(1, 0.97, 0.91, 1)
+light_energy = 0.92
+shadow_enabled = true
+
+[node name="Ground" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.176, 0)
+
+[node name="GroundMesh" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("SurroundMesh")
+
+[node name="GroundCollision" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("SurroundShape")
+
+[node name="Scenery" parent="." instance=ExtResource("2_scenery")]
+
+[node name="SceneryCollision" type="StaticBody3D" parent="."]
+
+[node name="Stonework" type="CollisionShape3D" parent="SceneryCollision"]
+shape = ExtResource("3_collision")
+
+[node name="KitPieces" type="Node3D" parent="."]
+
+[node name="Tower01" parent="KitPieces" instance=ExtResource("tower_corner")]
+position = Vector3(-16, 0, 18)
+
+[node name="TowerStair01" parent="KitPieces" instance=ExtResource("tower_stair")]
+position = Vector3(-12, 0, 18)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="StraightWall01" parent="KitPieces" instance=ExtResource("wall_4m")]
+position = Vector3(-8, 0, 18)
+
+[node name="StraightWall02" parent="KitPieces" instance=ExtResource("wall_4m")]
+position = Vector3(-4, 0, 18)
+
+[node name="Buttress01" parent="KitPieces" instance=ExtResource("buttress")]
+position = Vector3(-4, 0, 19.25)
+
+[node name="Gate01" parent="KitPieces" instance=ExtResource("wall_gate")]
+position = Vector3(0, 0, 18)
+
+[node name="StraightWall03" parent="KitPieces" instance=ExtResource("wall_4m")]
+position = Vector3(4, 0, 18)
+
+[node name="Buttress02" parent="KitPieces" instance=ExtResource("buttress")]
+position = Vector3(4, 0, 19.25)
+
+[node name="StraightWall04" parent="KitPieces" instance=ExtResource("wall_4m")]
+position = Vector3(8, 0, 18)
+
+[node name="TowerStair02" parent="KitPieces" instance=ExtResource("tower_stair")]
+position = Vector3(12, 0, 18)
+
+[node name="Tower02" parent="KitPieces" instance=ExtResource("tower_corner")]
+position = Vector3(16, 0, 18)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="TowerStair03" parent="KitPieces" instance=ExtResource("tower_stair")]
+position = Vector3(16, 0, 14)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="StraightWall05" parent="KitPieces" instance=ExtResource("wall_4m")]
+position = Vector3(16, 0, 10)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="StraightWall06" parent="KitPieces" instance=ExtResource("wall_4m")]
+position = Vector3(16, 0, 6)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Buttress03" parent="KitPieces" instance=ExtResource("buttress")]
+position = Vector3(17.25, 0, 6)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="WallLanding01" parent="KitPieces" instance=ExtResource("wall_landing")]
+position = Vector3(16, 0, 2)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="CourtyardStair01" parent="KitPieces" instance=ExtResource("courtyard_stair")]
+position = Vector3(14.75, 0, 2)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="StraightWall07" parent="KitPieces" instance=ExtResource("wall_4m")]
+position = Vector3(16, 0, -2)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Buttress04" parent="KitPieces" instance=ExtResource("buttress")]
+position = Vector3(17.25, 0, -2)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="StraightWall08" parent="KitPieces" instance=ExtResource("wall_4m")]
+position = Vector3(16, 0, -6)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="StraightWall09" parent="KitPieces" instance=ExtResource("wall_4m")]
+position = Vector3(16, 0, -10)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Buttress05" parent="KitPieces" instance=ExtResource("buttress")]
+position = Vector3(17.25, 0, -10)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="StraightWall10" parent="KitPieces" instance=ExtResource("wall_4m")]
+position = Vector3(16, 0, -14)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Corner01" parent="KitPieces" instance=ExtResource("wall_corner")]
+position = Vector3(16, 0, -18)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="StraightWall11" parent="KitPieces" instance=ExtResource("wall_4m")]
+position = Vector3(12, 0, -18)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Buttress06" parent="KitPieces" instance=ExtResource("buttress")]
+position = Vector3(12, 0, -19.25)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="StraightWall12" parent="KitPieces" instance=ExtResource("wall_4m")]
+position = Vector3(8, 0, -18)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="StraightWall13" parent="KitPieces" instance=ExtResource("wall_4m")]
+position = Vector3(4, 0, -18)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Buttress07" parent="KitPieces" instance=ExtResource("buttress")]
+position = Vector3(4, 0, -19.25)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="StraightWall14" parent="KitPieces" instance=ExtResource("wall_4m")]
+position = Vector3(0, 0, -18)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="StraightWall15" parent="KitPieces" instance=ExtResource("wall_4m")]
+position = Vector3(-4, 0, -18)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Buttress08" parent="KitPieces" instance=ExtResource("buttress")]
+position = Vector3(-4, 0, -19.25)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="StraightWall16" parent="KitPieces" instance=ExtResource("wall_4m")]
+position = Vector3(-8, 0, -18)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="StraightWall17" parent="KitPieces" instance=ExtResource("wall_4m")]
+position = Vector3(-12, 0, -18)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Buttress09" parent="KitPieces" instance=ExtResource("buttress")]
+position = Vector3(-12, 0, -19.25)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Corner02" parent="KitPieces" instance=ExtResource("wall_corner")]
+position = Vector3(-16, 0, -18)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="StraightWall18" parent="KitPieces" instance=ExtResource("wall_4m")]
+position = Vector3(-16, 0, -14)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="Buttress10" parent="KitPieces" instance=ExtResource("buttress")]
+position = Vector3(-17.25, 0, -14)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="StraightWall19" parent="KitPieces" instance=ExtResource("wall_4m")]
+position = Vector3(-16, 0, -10)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="StraightWall20" parent="KitPieces" instance=ExtResource("wall_4m")]
+position = Vector3(-16, 0, -6)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="Buttress11" parent="KitPieces" instance=ExtResource("buttress")]
+position = Vector3(-17.25, 0, -6)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="StraightWall21" parent="KitPieces" instance=ExtResource("wall_4m")]
+position = Vector3(-16, 0, -2)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="WallLanding02" parent="KitPieces" instance=ExtResource("wall_landing")]
+position = Vector3(-16, 0, 2)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="CourtyardStair02" parent="KitPieces" instance=ExtResource("courtyard_stair")]
+position = Vector3(-14.75, 0, 2)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="StraightWall22" parent="KitPieces" instance=ExtResource("wall_4m")]
+position = Vector3(-16, 0, 6)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="StraightWall23" parent="KitPieces" instance=ExtResource("wall_4m")]
+position = Vector3(-16, 0, 10)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="Buttress12" parent="KitPieces" instance=ExtResource("buttress")]
+position = Vector3(-17.25, 0, 10)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="TowerStair04" parent="KitPieces" instance=ExtResource("tower_stair")]
+position = Vector3(-16, 0, 14)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="Corner03" parent="KitPieces" instance=ExtResource("wall_corner")]
+position = Vector3(-8, 0, -6)
+
+[node name="StraightWall24" parent="KitPieces" instance=ExtResource("wall_4m")]
+position = Vector3(-4, 0, -6)
+
+[node name="Gate02" parent="KitPieces" instance=ExtResource("wall_gate")]
+position = Vector3(0, 0, -6)
+
+[node name="StraightWall25" parent="KitPieces" instance=ExtResource("wall_4m")]
+position = Vector3(4, 0, -6)
+
+[node name="Corner04" parent="KitPieces" instance=ExtResource("wall_corner")]
+position = Vector3(8, 0, -6)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="StraightWall26" parent="KitPieces" instance=ExtResource("wall_4m")]
+position = Vector3(8, 0, -10)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Corner05" parent="KitPieces" instance=ExtResource("wall_corner")]
+position = Vector3(8, 0, -14)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="StraightWall27" parent="KitPieces" instance=ExtResource("wall_4m")]
+position = Vector3(4, 0, -14)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="StraightWall28" parent="KitPieces" instance=ExtResource("wall_4m")]
+position = Vector3(0, 0, -14)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="StraightWall29" parent="KitPieces" instance=ExtResource("wall_4m")]
+position = Vector3(-4, 0, -14)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="Corner06" parent="KitPieces" instance=ExtResource("wall_corner")]
+position = Vector3(-8, 0, -14)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="StraightWall30" parent="KitPieces" instance=ExtResource("wall_4m")]
+position = Vector3(-8, 0, -10)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="GameplayMarkers" type="Node3D" parent="."]
+
+[node name="EventCourt" type="Marker3D" parent="GameplayMarkers"]
+position = Vector3(0, 0, 6.8)
+
+[node name="Relic" type="Marker3D" parent="GameplayMarkers"]
+position = Vector3(0, 1.27, -8.97)
+
+[node name="PlayerSpawn" parent="." instance=ExtResource("1_spawn")]
+position = Vector3(0, 0.02, 23)

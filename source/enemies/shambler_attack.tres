@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="MeleeSkill" format=3]
+
+[ext_resource type="Script" path="res://source/melee/melee_skill.gd" id="1_melee"]
+[ext_resource type="Script" path="res://source/melee/melee_arc.gd" id="2_arc"]
+
+[sub_resource type="Resource" id="StrikeArc"]
+script = ExtResource("2_arc")
+reach = 1.5
+arc_degrees = 65.0
+
+[resource]
+script = ExtResource("1_melee")
+hitbox = SubResource("StrikeArc")
+damage = 10.0
+origin_path = NodePath("Visual/MeleeOrigin")
+swing_animation = &"body/strike"
+display_name = "Strike"
+cast_time = 0.38
+cooldown = 1.1
+auto_attack = true

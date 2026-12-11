@@ -1,0 +1,24 @@
+[gd_resource type="Resource" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://source/projectiles/projectile_skill.gd" id="1_skill"]
+[ext_resource type="Script" path="res://source/projectiles/projectile_damage.gd" id="2_damage"]
+[ext_resource type="PackedScene" path="res://source/projectiles/arrow.tscn" id="3_visual"]
+[ext_resource type="Texture2D" path="res://assets/skill_icons/bow-shot.png" id="4_icon"]
+
+[sub_resource type="Resource" id="ArrowDamage"]
+script = ExtResource("2_damage")
+damage = 26.0
+
+[resource]
+script = ExtResource("1_skill")
+effect = SubResource("ArrowDamage")
+flight_visual = ExtResource("3_visual")
+launch_speed = 18.0
+flight_time = 2.5
+display_name = "Bow Shot"
+description = "Fire an arrow that deals 26 damage on hit."
+icon = ExtResource("4_icon")
+cost_pool = 1
+cost = 8.0
+cast_time = 0.25
+cooldown = 0.65

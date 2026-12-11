@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://source/projectiles/lava_rock.gdshader" id="1_lava"]
+
+[sub_resource type="ShaderMaterial" id="LavaMaterial"]
+shader = ExtResource("1_lava")
+
+[sub_resource type="SphereMesh" id="RockMesh"]
+material = SubResource("LavaMaterial")
+radius = 0.32
+height = 0.64
+radial_segments = 9
+rings = 5
+
+[node name="LavaRock" type="MeshInstance3D"]
+mesh = SubResource("RockMesh")

@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/keep_kit/meshes/courtyard_stair.glb" id="1_model"]
+[ext_resource type="ConcavePolygonShape3D" path="res://assets/keep_kit/collision/courtyard_stair.res" id="2_shell"]
+
+[sub_resource type="ConvexPolygonShape3D" id="Ramp1"]
+points = PackedVector3Array(-0.815, -0.025, -6.32, -0.815, 0.0, -6.32, -0.815, 3.65, -0.48, -0.815, 3.65, 0.018, -0.815, -0.025, 0.018, 0.815, -0.025, -6.32, 0.815, 0.0, -6.32, 0.815, 3.65, -0.48, 0.815, 3.65, 0.018, 0.815, -0.025, 0.018)
+
+[node name="CourtyardStair" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Collision" type="StaticBody3D" parent="."]
+
+[node name="Stonework" type="CollisionShape3D" parent="Collision"]
+shape = ExtResource("2_shell")
+
+[node name="StairRamp1" type="CollisionShape3D" parent="Collision"]
+shape = SubResource("Ramp1")

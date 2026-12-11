@@ -1,0 +1,145 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://source/skills/skill_shop.gd" id="1_shop"]
+
+[sub_resource type="StyleBoxFlat" id="Panel"]
+content_margin_left = 24.0
+content_margin_top = 20.0
+content_margin_right = 24.0
+content_margin_bottom = 20.0
+bg_color = Color(0.072, 0.079, 0.095, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.45, 0.37, 0.25, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 16
+
+[sub_resource type="StyleBoxFlat" id="Button"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.23, 0.18, 0.11, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.51, 0.41, 0.25, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="Hover"]
+bg_color = Color(0.33, 0.25, 0.14, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="Disabled"]
+bg_color = Color(0.13, 0.14, 0.16, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="Focus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.78, 0.39, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="Theme" id="ShopTheme"]
+default_font_size = 16
+Button/colors/font_color = Color(1, 0.88, 0.66, 1)
+Button/colors/font_disabled_color = Color(0.65, 0.66, 0.68, 1)
+Button/styles/disabled = SubResource("Disabled")
+Button/styles/focus = SubResource("Focus")
+Button/styles/hover = SubResource("Hover")
+Button/styles/normal = SubResource("Button")
+Button/styles/pressed = SubResource("Button")
+Label/colors/font_color = Color(0.95, 0.92, 0.85, 1)
+PanelContainer/styles/panel = SubResource("Panel")
+
+[node name="SkillShop" type="CanvasLayer"]
+visible = false
+layer = 3
+script = ExtResource("1_shop")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.04, 0.045, 0.06, 0.72)
+
+[node name="Center" type="CenterContainer" parent="Backdrop"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Backdrop/Center"]
+custom_minimum_size = Vector2(650, 0)
+layout_mode = 2
+theme = SubResource("ShopTheme")
+
+[node name="Content" type="VBoxContainer" parent="Backdrop/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Header" type="HBoxContainer" parent="Backdrop/Center/Panel/Content"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Backdrop/Center/Panel/Content/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 30
+text = "Skill Vendor"
+
+[node name="Gold" type="Label" parent="Backdrop/Center/Panel/Content/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.78, 0.39, 1)
+theme_override_font_sizes/font_size = 22
+
+[node name="Rule" type="HSeparator" parent="Backdrop/Center/Panel/Content"]
+layout_mode = 2
+
+[node name="Offers" type="VBoxContainer" parent="Backdrop/Center/Panel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Footer" type="HBoxContainer" parent="Backdrop/Center/Panel/Content"]
+layout_mode = 2
+alignment = 2
+theme_override_constants/separation = 12
+
+[node name="Hint" type="Label" parent="Backdrop/Center/Panel/Content/Footer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.66, 0.67, 0.69, 1)
+text = "F / Esc"
+
+[node name="Close" type="Button" parent="Backdrop/Center/Panel/Content/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(88, 38)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "Close"

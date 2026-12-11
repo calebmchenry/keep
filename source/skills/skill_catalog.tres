@@ -1,0 +1,222 @@
+[gd_resource type="Resource" script_class="SkillCatalog" format=3]
+
+[ext_resource type="Script" path="res://source/skills/skill_catalog.gd" id="1_catalog"]
+[ext_resource type="Script" path="res://source/skills/skill_definition.gd" id="2_skill"]
+[ext_resource type="Resource" path="res://source/skills/mend.tres" id="3_mend"]
+[ext_resource type="Texture2D" path="res://assets/skill_icons/slash.png" id="4_slash_icon"]
+[ext_resource type="Texture2D" path="res://assets/skill_icons/taunt.png" id="5_taunt_icon"]
+[ext_resource type="Texture2D" path="res://assets/skill_icons/slam.png" id="6_slam_icon"]
+[ext_resource type="Texture2D" path="res://assets/skill_icons/crash.png" id="7_crash_icon"]
+[ext_resource type="Texture2D" path="res://assets/skill_icons/bow-shot.png" id="8_shoot_icon"]
+[ext_resource type="Texture2D" path="res://assets/skill_icons/agility.png" id="9_agility_icon"]
+[ext_resource type="Texture2D" path="res://assets/skill_icons/predation.png" id="10_predation_icon"]
+[ext_resource type="Texture2D" path="res://assets/skill_icons/bomb-shot.png" id="11_bomb_shot_icon"]
+[ext_resource type="Texture2D" path="res://assets/skill_icons/blast.png" id="12_blast_icon"]
+[ext_resource type="Texture2D" path="res://assets/skill_icons/solar-collapse.png" id="13_solar_collapse_icon"]
+[ext_resource type="Texture2D" path="res://assets/skill_icons/blink.png" id="14_blink_icon"]
+[ext_resource type="Script" path="res://source/melee/melee_skill.gd" id="15_melee"]
+[ext_resource type="Script" path="res://source/melee/melee_arc.gd" id="16_arc"]
+[ext_resource type="Script" path="res://source/projectiles/projectile_skill.gd" id="17_projectile"]
+[ext_resource type="Script" path="res://source/projectiles/projectile_damage.gd" id="18_damage"]
+[ext_resource type="PackedScene" path="res://source/projectiles/arrow.tscn" id="19_arrow"]
+[ext_resource type="PackedScene" path="res://source/projectiles/magic_bolt.tscn" id="20_bolt"]
+[ext_resource type="Script" path="res://source/skills/taunt_skill.gd" id="21_taunt"]
+[ext_resource type="Script" path="res://source/skills/traversal_skill.gd" id="22_traversal"]
+[ext_resource type="Script" path="res://source/skills/movement_speed_skill.gd" id="23_agility"]
+[ext_resource type="Script" path="res://source/skills/predation_skill.gd" id="24_predation"]
+[ext_resource type="Script" path="res://source/skills/collapse_skill.gd" id="25_collapse"]
+
+[sub_resource type="Resource" id="SlashArc"]
+script = ExtResource("16_arc")
+reach = 3.6
+max_targets = 4
+
+[sub_resource type="Resource" id="BasicProjectileDamage"]
+script = ExtResource("18_damage")
+
+[sub_resource type="Resource" id="BlastImpact"]
+script = ExtResource("18_damage")
+blast_radius = 2.0
+blast_on_hit = true
+max_blast_targets = 4
+
+[sub_resource type="Resource" id="SlamImpact"]
+script = ExtResource("18_damage")
+damage = 32.0
+blast_radius = 3.0
+check_actor_origin = true
+stun_duration = 1.0
+
+[sub_resource type="Resource" id="CripplingArrowDamage"]
+script = ExtResource("18_damage")
+damage = 22.0
+cripple_multiplier = 0.55
+cripple_duration = 4.0
+
+[sub_resource type="Resource" id="BombShotImpact"]
+script = ExtResource("18_damage")
+damage = 35.0
+blast_radius = 3.0
+check_actor_origin = true
+
+[sub_resource type="Resource" id="Slash"]
+script = ExtResource("15_melee")
+hitbox = SubResource("SlashArc")
+show_debug_hitbox = true
+origin_path = NodePath("Facing/Visual/MeleeOrigin")
+swing_animation = &"body/slash"
+display_name = "Slash"
+description = "Swing at up to 4 enemies in front of you, even without a target. Press 1 with a target in range to attack repeatedly."
+icon = ExtResource("4_slash_icon")
+cost_pool = 1
+cost = 0.0
+cast_time = 0.25
+cooldown = 0.55
+auto_attack = true
+
+[sub_resource type="Resource" id="Taunt"]
+script = ExtResource("21_taunt")
+display_name = "Taunt"
+description = "Draw the aggro of all enemies in the area around you."
+icon = ExtResource("5_taunt_icon")
+cost_pool = 1
+cost = 10.0
+cast_time = 0.15
+cooldown = 12.0
+
+[sub_resource type="Resource" id="Slam"]
+script = ExtResource("22_traversal")
+impact = SubResource("SlamImpact")
+ground_range = 9.0
+targeting = 1
+display_name = "Slam"
+description = "Dodge attacks as you leap to a targeted location. On landing, damage nearby enemies and stun them for 1 second."
+icon = ExtResource("6_slam_icon")
+cost_pool = 1
+cost = 22.0
+cast_time = 0.0
+cooldown = 8.0
+
+[sub_resource type="Resource" id="Crash"]
+script = ExtResource("22_traversal")
+travel = 1
+dash_damage = 25.0
+dash_stun_duration = 1.0
+display_name = "Crash"
+description = "Dodge attacks as you dash. Damage enemies in your path, knock them sideways, and then stun them for 1 second."
+icon = ExtResource("7_crash_icon")
+cost_pool = 1
+cost = 20.0
+cast_time = 0.0
+cooldown = 10.0
+
+[sub_resource type="Resource" id="Shoot"]
+script = ExtResource("17_projectile")
+effect = SubResource("BasicProjectileDamage")
+flight_visual = ExtResource("19_arrow")
+launch_speed = 27.0
+gravity = 4.0
+flight_time = 2.5
+max_pierces = 4
+display_name = "Shoot"
+description = "Fire an arrow at your target, damaging up to 4 other enemies along its path. Press 1 to attack repeatedly while your target stays in range."
+icon = ExtResource("8_shoot_icon")
+cast_animation = &"body/bow_shot"
+cost_pool = 1
+cost = 0.0
+cast_time = 0.25
+cooldown = 0.65
+auto_attack = true
+
+[sub_resource type="Resource" id="Agility"]
+script = ExtResource("23_agility")
+restored_stamina = 30.0
+display_name = "Agility"
+description = "Restore stamina, then temporarily increase your movement speed."
+icon = ExtResource("9_agility_icon")
+cost_pool = 2
+cost = 10.0
+cast_time = 0.0
+cooldown = 15.0
+
+[sub_resource type="Resource" id="Predation"]
+script = ExtResource("24_predation")
+effect = SubResource("CripplingArrowDamage")
+flight_visual = ExtResource("19_arrow")
+max_range = 25.0
+launch_speed = 24.0
+flight_time = 2.0
+targeting = 1
+display_name = "Predation"
+description = "Fire an arrow at each enemy in the targeted area, damaging and crippling them."
+icon = ExtResource("10_predation_icon")
+cast_animation = &"body/bow_shot"
+cost_pool = 1
+cost = 18.0
+cast_time = 0.5
+cooldown = 10.0
+
+[sub_resource type="Resource" id="BombShot"]
+script = ExtResource("17_projectile")
+effect = SubResource("BombShotImpact")
+flight_visual = ExtResource("19_arrow")
+max_range = 23.0
+flight_time = 0.75
+ground_collides_with_world = true
+targeting = 1
+display_name = "Bomb Shot"
+description = "Fire an arrow that explodes at the targeted location, damaging enemies in the area."
+icon = ExtResource("11_bomb_shot_icon")
+cast_animation = &"body/bow_shot"
+cost_pool = 1
+cost = 24.0
+cast_time = 0.55
+cooldown = 12.0
+
+[sub_resource type="Resource" id="Blast"]
+script = ExtResource("17_projectile")
+effect = SubResource("BlastImpact")
+flight_visual = ExtResource("20_bolt")
+launch_speed = 24.0
+gravity = 0.0
+display_name = "Blast"
+description = "Fire a bolt that bursts in a 2-meter radius around the enemy it hits, damaging up to 4 enemies total. Press 1 to attack repeatedly while your target stays in range."
+icon = ExtResource("12_blast_icon")
+cast_animation = &"body/magic_cast"
+cost_pool = 2
+cost = 0.0
+cast_time = 0.35
+cooldown = 0.75
+auto_attack = true
+
+[sub_resource type="Resource" id="Collapse"]
+script = ExtResource("25_collapse")
+ground_range = 18.0
+targeting = 1
+display_name = "Collapse"
+description = "Pull enemies in the targeted area toward its center, then stun them for 1 second."
+icon = ExtResource("13_solar_collapse_icon")
+cast_animation = &"body/magic_cast"
+cost_pool = 2
+cost = 25.0
+cast_time = 0.6
+cooldown = 15.0
+
+[sub_resource type="Resource" id="Blink"]
+script = ExtResource("22_traversal")
+travel = 2
+ground_range = 10.0
+targeting = 1
+display_name = "Blink"
+description = "Teleport to a targeted location within range."
+icon = ExtResource("14_blink_icon")
+cost_pool = 2
+cost = 18.0
+cast_time = 0.1
+cooldown = 10.0
+
+[resource]
+script = ExtResource("1_catalog")
+warrior = Array[ExtResource("2_skill")]([SubResource("Slash"), SubResource("Slam"), SubResource("Crash"), SubResource("Taunt")])
+ranger = Array[ExtResource("2_skill")]([SubResource("Shoot"), SubResource("Agility"), SubResource("Predation"), SubResource("BombShot")])
+caster = Array[ExtResource("2_skill")]([SubResource("Blast"), SubResource("Collapse"), ExtResource("3_mend"), SubResource("Blink")])

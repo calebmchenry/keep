@@ -1,0 +1,104 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://source/npcs/combat_npc.gd" id="1_npc"]
+[ext_resource type="Script" path="res://source/player_resources.gd" id="2_resources"]
+[ext_resource type="Script" path="res://source/projectiles/combat_hitbox.gd" id="3_hitbox"]
+[ext_resource type="PackedScene" path="res://assets/characters/y_bot.fbx" id="4_model"]
+[ext_resource type="AnimationLibrary" path="res://assets/characters/animations/walk.fbx" id="5_walk"]
+[ext_resource type="AnimationLibrary" path="res://assets/characters/animations/breathing_idle.fbx" id="6_idle"]
+[ext_resource type="Script" path="res://source/displacement/displacement_receiver.gd" id="7_displacement"]
+[ext_resource type="Script" path="res://source/movement_speed.gd" id="8_speed"]
+[ext_resource type="Script" path="res://source/locomotion_animation.gd" id="9_locomotion"]
+[ext_resource type="Script" path="res://source/combat_numbers.gd" id="10_combat_numbers"]
+[ext_resource type="Script" path="res://source/projectiles/projectile_aim.gd" id="11_aim"]
+[ext_resource type="Script" path="res://source/skills/player_skills.gd" id="12_skills"]
+[ext_resource type="AnimationLibrary" path="res://assets/characters/animations/hit_reaction.fbx" id="13_hit"]
+[ext_resource type="AnimationLibrary" path="res://assets/characters/animations/death.fbx" id="14_death"]
+[ext_resource type="AnimationLibrary" path="res://assets/characters/animations/run.fbx" id="15_run"]
+
+[sub_resource type="CapsuleShape3D" id="Capsule"]
+radius = 0.4
+height = 1.7
+
+[sub_resource type="StandardMaterial3D" id="NPCMaterial"]
+metallic = 0.25
+roughness = 0.65
+
+[node name="CombatNpc" type="CharacterBody3D"]
+collision_layer = 0
+script = ExtResource("1_npc")
+
+[node name="Resources" type="Node" parent="."]
+script = ExtResource("2_resources")
+
+[node name="BodyShape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.85, 0)
+shape = SubResource("Capsule")
+
+[node name="Hitbox" type="Area3D" parent="." node_paths=PackedStringArray("resources", "actor")]
+position = Vector3(0, 0.85, 0)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("3_hitbox")
+resources = NodePath("../Resources")
+actor = NodePath("..")
+
+[node name="Shape" type="CollisionShape3D" parent="Hitbox"]
+shape = SubResource("Capsule")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="MeleeOrigin" type="Marker3D" parent="Visual"]
+position = Vector3(0, 0.85, 0)
+
+[node name="YBot" parent="Visual" instance=ExtResource("4_model")]
+rotation = Vector3(0, 3.141593, 0)
+scale = Vector3(0.95, 0.95, 0.95)
+
+[node name="Alpha_Surface" parent="Visual/YBot/Skeleton3D" index="0"]
+surface_material_override/0 = SubResource("NPCMaterial")
+
+[node name="Alpha_Joints" parent="Visual/YBot/Skeleton3D" index="1"]
+surface_material_override/0 = SubResource("NPCMaterial")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Visual"]
+root_node = NodePath("../YBot")
+callback_mode_process = 0
+deterministic = true
+libraries = {
+&"death": ExtResource("14_death"),
+&"hit": ExtResource("13_hit"),
+&"idle": ExtResource("6_idle"),
+&"run": ExtResource("15_run"),
+&"walk": ExtResource("5_walk")
+}
+playback_default_blend_time = 0.12
+script = ExtResource("9_locomotion")
+idle_animation = &"idle/mixamo_com"
+
+[node name="ProjectileAim" type="Marker3D" parent="." node_paths=PackedStringArray("resources")]
+position = Vector3(0, 1.35, 0)
+script = ExtResource("11_aim")
+resources = NodePath("../Resources")
+
+[node name="Skills" type="Node" parent="." node_paths=PackedStringArray("resources", "aim")]
+process_physics_priority = 1
+script = ExtResource("12_skills")
+resources = NodePath("../Resources")
+aim = NodePath("../ProjectileAim")
+
+[node name="DisplacementReceiver" type="Node3D" parent="." node_paths=PackedStringArray("resources")]
+script = ExtResource("7_displacement")
+resources = NodePath("../Resources")
+
+[node name="MovementSpeed" type="Node" parent="." node_paths=PackedStringArray("resources")]
+script = ExtResource("8_speed")
+resources = NodePath("../Resources")
+
+[node name="CombatNumbers" type="Marker3D" parent="." node_paths=PackedStringArray("resources")]
+position = Vector3(0, 1.95, 0)
+script = ExtResource("10_combat_numbers")
+resources = NodePath("../Resources")
+
+[editable path="Visual/YBot"]

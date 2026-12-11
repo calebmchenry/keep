@@ -1,0 +1,129 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://source/player_spawn.tscn" id="1_spawn"]
+
+[sub_resource type="Environment" id="Environment_test"]
+background_mode = 1
+background_color = Color(0.65, 0.75, 0.8, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.8, 0.89, 1, 1)
+ambient_light_energy = 0.65
+
+[sub_resource type="Shader" id="Shader_floor"]
+code = "shader_type spatial;
+
+void fragment() {
+	vec2 tile = UV * 36.0;
+	vec2 edge = abs(fract(tile - 0.5) - 0.5);
+	vec2 grid = 1.0 - smoothstep(vec2(0.0), max(fwidth(tile), vec2(0.025)), edge);
+	ALBEDO = mix(vec3(0.36, 0.4, 0.43), vec3(0.26, 0.3, 0.33), max(grid.x, grid.y));
+	ROUGHNESS = 1.0;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_floor"]
+shader = SubResource("Shader_floor")
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_floor"]
+material = SubResource("ShaderMaterial_floor")
+size = Vector2(36, 36)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(36, 0.5, 36)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wall"]
+albedo_color = Color(0.32, 0.39, 0.43, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall"]
+material = SubResource("StandardMaterial3D_wall")
+size = Vector3(36, 1.5, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall"]
+size = Vector3(36, 1.5, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_step"]
+albedo_color = Color(0.72, 0.46, 0.27, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_step"]
+material = SubResource("StandardMaterial3D_step")
+size = Vector3(3, 0.8, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_step"]
+size = Vector3(3, 0.8, 2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_block"]
+material = SubResource("StandardMaterial3D_wall")
+size = Vector3(2, 2.8, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_block"]
+size = Vector3(2, 2.8, 2)
+
+[node name="Main" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_test")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.95, -0.55, 0)
+shadow_enabled = true
+
+[node name="Floor" type="StaticBody3D" parent="."]
+
+[node name="Mesh" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("PlaneMesh_floor")
+
+[node name="Collision" type="CollisionShape3D" parent="Floor"]
+position = Vector3(0, -0.25, 0)
+shape = SubResource("BoxShape3D_floor")
+
+[node name="Perimeter" type="StaticBody3D" parent="."]
+
+[node name="North" type="CollisionShape3D" parent="Perimeter"]
+position = Vector3(0, 0.75, -17.75)
+shape = SubResource("BoxShape3D_wall")
+
+[node name="Mesh" type="MeshInstance3D" parent="Perimeter/North"]
+mesh = SubResource("BoxMesh_wall")
+
+[node name="South" type="CollisionShape3D" parent="Perimeter"]
+position = Vector3(0, 0.75, 17.75)
+shape = SubResource("BoxShape3D_wall")
+
+[node name="Mesh" type="MeshInstance3D" parent="Perimeter/South"]
+mesh = SubResource("BoxMesh_wall")
+
+[node name="West" type="CollisionShape3D" parent="Perimeter"]
+position = Vector3(-17.75, 0.75, 0)
+rotation = Vector3(0, 1.570796, 0)
+shape = SubResource("BoxShape3D_wall")
+
+[node name="Mesh" type="MeshInstance3D" parent="Perimeter/West"]
+mesh = SubResource("BoxMesh_wall")
+
+[node name="East" type="CollisionShape3D" parent="Perimeter"]
+position = Vector3(17.75, 0.75, 0)
+rotation = Vector3(0, 1.570796, 0)
+shape = SubResource("BoxShape3D_wall")
+
+[node name="Mesh" type="MeshInstance3D" parent="Perimeter/East"]
+mesh = SubResource("BoxMesh_wall")
+
+[node name="JumpBlock" type="StaticBody3D" parent="."]
+position = Vector3(-1.5, 0.4, -5.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="JumpBlock"]
+mesh = SubResource("BoxMesh_step")
+
+[node name="Collision" type="CollisionShape3D" parent="JumpBlock"]
+shape = SubResource("BoxShape3D_step")
+
+[node name="TallBlock" type="StaticBody3D" parent="."]
+position = Vector3(3, 1.4, -7)
+
+[node name="Mesh" type="MeshInstance3D" parent="TallBlock"]
+mesh = SubResource("BoxMesh_block")
+
+[node name="Collision" type="CollisionShape3D" parent="TallBlock"]
+shape = SubResource("BoxShape3D_block")
+
+[node name="PlayerSpawn" parent="." instance=ExtResource("1_spawn")]
+position = Vector3(0, 0.05, 0)

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://source/projectiles/projectile_skill.gd" id="1_skill"]
+[ext_resource type="Script" path="res://source/projectiles/projectile_damage.gd" id="2_damage"]
+[ext_resource type="PackedScene" path="res://source/projectiles/firebomb.tscn" id="3_visual"]
+
+[sub_resource type="Resource" id="FirebombDamage"]
+script = ExtResource("2_damage")
+damage = 35.0
+blast_radius = 2.6
+
+[resource]
+script = ExtResource("1_skill")
+targeting = 1
+effect = SubResource("FirebombDamage")
+flight_visual = ExtResource("3_visual")
+gravity = 16.0
+display_name = "Firebomb"
+description = "Throw a firebomb that explodes, dealing 35 damage to enemies in the area."
+cost = 12.0
+cast_time = 0.2
+cooldown = 2.0

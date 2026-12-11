@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://source/npcs/combat_npc.tscn" id="1_base"]
+[ext_resource type="Script" path="res://source/enemies/basic_enemy.gd" id="2_enemy"]
+[ext_resource type="AnimationLibrary" path="res://assets/characters/zombie_walk.fbx" id="3_walk"]
+[ext_resource type="AnimationLibrary" path="res://assets/characters/animations/breathing_idle.fbx" id="4_idle"]
+
+[node name="BasicEnemy" instance=ExtResource("1_base")]
+script = ExtResource("2_enemy")
+
+[node name="Resources" parent="." index="0"]
+team = 2
+max_health = 50.0
+
+[node name="Hitbox" parent="." index="2" groups=["castle_enemy_targets"]]
+display_name = "Shambler"
+
+[node name="AnimationPlayer" parent="Visual" index="2"]
+libraries = {
+&"idle": ExtResource("4_idle"),
+&"walk": ExtResource("3_walk")
+}
+run_animation = &"walk/mixamo_com"
+walk_reference_speed = 1.7
+run_reference_speed = 1.7

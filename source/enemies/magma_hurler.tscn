@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://source/enemies/basic_enemy.tscn" id="1_base"]
+[ext_resource type="Script" path="res://source/enemies/magma_hurler.gd" id="2_hurler"]
+
+[sub_resource type="CapsuleShape3D" id="Capsule"]
+radius = 0.48
+height = 2.04
+
+[node name="MagmaHurler" instance=ExtResource("1_base")]
+script = ExtResource("2_hurler")
+walk_speed = 1.1
+body_color = Color(0.55, 0.24, 0.76, 1)
+gold_reward = 2
+
+[node name="Resources" parent="." index="0"]
+max_health = 80.0
+
+[node name="BodyShape" parent="." index="1"]
+position = Vector3(0, 1.02, 0)
+shape = SubResource("Capsule")
+
+[node name="Hitbox" parent="." index="2"]
+position = Vector3(0, 1.02, 0)
+display_name = "Magma Hurler"
+
+[node name="Shape" parent="Hitbox" index="0"]
+shape = SubResource("Capsule")
+
+[node name="Visual" parent="." index="3"]
+scale = Vector3(1.2, 1.2, 1.2)
+
+[node name="AnimationPlayer" parent="Visual" index="2"]
+walk_reference_speed = 2.04
+run_reference_speed = 2.04
+
+[node name="ProjectileAim" parent="." index="4"]
+position = Vector3(0.2, 1.4, -0.5)
+
+[node name="CombatNumbers" parent="." index="8"]
+position = Vector3(0, 2.35, 0)

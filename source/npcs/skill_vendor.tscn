@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://source/npcs/npc_interaction.gd" id="1_interaction"]
+[ext_resource type="PackedScene" path="res://assets/characters/y_bot.fbx" id="2_model"]
+[ext_resource type="AnimationLibrary" path="res://assets/characters/animations/breathing_idle.fbx" id="3_idle"]
+
+[sub_resource type="StandardMaterial3D" id="Clothing"]
+albedo_color = Color(0.16, 0.45, 0.44, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Trim"]
+albedo_color = Color(0.63, 0.43, 0.22, 1)
+metallic = 0.3
+roughness = 0.55
+
+[node name="SkillVendor" type="Node3D"]
+visible = false
+script = ExtResource("1_interaction")
+enabled = true
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+rotation = Vector3(0, 3.141593, 0)
+scale = Vector3(0.95, 0.95, 0.95)
+
+[node name="Alpha_Surface" parent="Model/Skeleton3D" index="0"]
+surface_material_override/0 = SubResource("Clothing")
+
+[node name="Alpha_Joints" parent="Model/Skeleton3D" index="1"]
+surface_material_override/0 = SubResource("Trim")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+root_node = NodePath("../Model")
+libraries = {
+&"idle": ExtResource("3_idle")
+}
+autoplay = &"idle/mixamo_com"
+
+[node name="Nameplate" type="Label3D" parent="."]
+position = Vector3(0, 2.46, 0)
+billboard = 1
+modulate = Color(1, 0.85, 0.52, 1)
+outline_modulate = Color(0.04, 0.045, 0.06, 1)
+text = "Skill Vendor"
+font_size = 48
+outline_size = 12
+pixel_size = 0.0055
+
+[node name="Prompt" type="Label3D" parent="."]
+visible = false
+position = Vector3(0, 2.12, 0)
+billboard = 1
+modulate = Color(0.95, 0.92, 0.85, 1)
+outline_modulate = Color(0.04, 0.045, 0.06, 1)
+text = "F · Shop"
+font_size = 36
+outline_size = 10
+pixel_size = 0.0055
+
+[editable path="Model"]
