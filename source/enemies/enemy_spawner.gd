@@ -2,6 +2,7 @@ extends Node3D
 
 signal all_waves_cleared(wave_count: int)
 signal enemy_killed(source_id: int, gold_reward: int)
+signal enemy_spawned(enemy: BasicEnemy)
 
 enum Phase { COUNTDOWN, ACTIVE, INTERMISSION, FINISHED }
 
@@ -35,6 +36,10 @@ const WAVES := [
 @onready var _timer: Timer = $SpawnTimer
 @onready var _wave_status: Label = $SpawnStatus/WaveStatus
 
+var start_automatically := true
+var presentation_only := false
+var _running := false
+
 var _phase := Phase.COUNTDOWN
 var _wave_index := 0
 var _next_group := 0
@@ -44,6 +49,8 @@ var _enemies_remaining := 0
 
 func _ready() -> void:
 	set_process(false)
+	if presentation_only:
+		return
 	if spawn_points.is_empty() or spawn_points.size() != spawn_routes.size():
 		push_error("EnemySpawner requires at least one spawn point and a route for each spawn point.")
 		return
@@ -51,7 +58,14 @@ func _ready() -> void:
 	objective.resources.died.connect(_on_objective_died)
 	healer_interaction.interacted.connect(_start_next_wave)
 	healer_interaction.npc.resources.died.connect(_restore_healer_during_intermission, CONNECT_DEFERRED)
-	_start_countdown(first_spawn_delay)
+	if start_automatically:
+		start_campaign()
+
+
+func start_campaign() -> void:
+	if not presentation_only and not _running:
+		_running = true
+		_start_countdown(first_spawn_delay)
 
 
 func _process(_delta: float) -> void:
@@ -105,8 +119,9 @@ func _spawn_group(group: Vector2i) -> void:
 		enemy.position = to_local(positions[index])
 		enemy.objective = objective
 		enemy.route.assign(waypoints)
-		enemy.tree_exited.connect(_on_enemy_exited, CONNECT_ONE_SHOT)
 		add_child(enemy)
+		enemy.resources.died.connect(_on_enemy_defeated, CONNECT_ONE_SHOT)
+		enemy_spawned.emit(enemy)
 		enemy.resources.damaged_by.connect(_on_enemy_damaged.bind(enemy))
 	_next_spawn = (_next_spawn + 1) % spawn_points.size()
 
@@ -140,7 +155,7 @@ func _grounded_spawn_position(spawn_position: Vector3) -> Vector3:
 	return spawn_position
 
 
-func _on_enemy_exited() -> void:
+func _on_enemy_defeated() -> void:
 	if _phase != Phase.ACTIVE:
 		return
 	_enemies_remaining -= 1

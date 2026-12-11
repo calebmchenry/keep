@@ -38,3 +38,20 @@ func buy(slot: int) -> bool:
 	_gold -= GOLD_PRICES[slot]
 	gold_changed.emit(_gold)
 	return true
+
+
+func apply_owner_state(total: int, unlock_mask: int) -> void:
+	if total == _gold and unlock_mask == learned_mask():
+		return
+	_gold = total
+	for slot in loadout.size():
+		loadout[slot] = offers[slot] if unlock_mask & (1 << slot) else null
+	gold_changed.emit(_gold)
+
+
+func learned_mask() -> int:
+	var mask := 0
+	for slot in loadout.size():
+		if loadout[slot] != null:
+			mask |= 1 << slot
+	return mask

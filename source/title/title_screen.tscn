@@ -5,6 +5,14 @@
 [ext_resource type="PackedScene" path="res://keep_demo.tscn" id="3_keep_demo"]
 [ext_resource type="Texture2D" path="res://assets/title/crown_terrace.webp" id="4_backdrop"]
 
+[ext_resource type="PackedScene" path="res://source/multiplayer/coop_session.tscn" id="5_coop"]
+
+[sub_resource type="Resource" id="PrivateCoop"]
+script = ExtResource("2_game_mode")
+title = "Private Co-op"
+description = "Host a private defense or join friends by IP."
+scene = ExtResource("5_coop")
+
 [sub_resource type="Resource" id="DefendTheKeep"]
 script = ExtResource("2_game_mode")
 title = "Defend the Keep"
@@ -91,7 +99,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = SubResource("TitleTheme")
 script = ExtResource("1_title")
-modes = Array[ExtResource("2_game_mode")]([SubResource("DefendTheKeep")])
+modes = Array[ExtResource("2_game_mode")]([SubResource("DefendTheKeep"), SubResource("PrivateCoop")])
 
 [node name="Backdrop" type="TextureRect" parent="."]
 layout_mode = 1

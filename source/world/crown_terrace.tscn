@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/keep_layouts/crown_terrace_world.tscn" id="1_keep"]
+[ext_resource type="Script" path="res://source/keep_terrain.gd" id="3_terrain"]
+[ext_resource type="Shader" path="res://source/keep_terrain.gdshader" id="4_ground"]
+[ext_resource type="Script" path="res://source/keep_materials.gd" id="5_stonework"]
+[ext_resource type="Texture2D" path="res://assets/textures/grass_albedo.png" id="6_grass"]
+[ext_resource type="Texture2D" path="res://assets/textures/dirt_albedo.png" id="7_dirt"]
+[ext_resource type="Texture2D" path="res://assets/textures/moss_albedo.png" id="8_moss"]
+[ext_resource type="Texture2D" path="res://assets/textures/hewn_stone_road_albedo.png" id="9_paving"]
+[ext_resource type="Texture2D" path="res://assets/textures/stone_albedo.png" id="10_rock"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
+sky_top_color = Color(0.29, 0.49, 0.69, 1)
+sky_horizon_color = Color(0.75, 0.81, 0.83, 1)
+ground_bottom_color = Color(0.38, 0.44, 0.41, 1)
+ground_horizon_color = Color(0.75, 0.81, 0.83, 1)
+sun_angle_max = 10.0
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMaterial")
+
+[sub_resource type="Environment" id="CourtyardSky"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.79, 0.86, 0.95, 1)
+ambient_light_energy = 0.5
+fog_enabled = true
+fog_light_color = Color(0.73, 0.79, 0.81, 1)
+fog_density = 0.004
+fog_sky_affect = 0.25
+
+[sub_resource type="ShaderMaterial" id="GroundMaterial"]
+shader = ExtResource("4_ground")
+shader_parameter/grass = ExtResource("6_grass")
+shader_parameter/dirt = ExtResource("7_dirt")
+shader_parameter/moss = ExtResource("8_moss")
+shader_parameter/paving = ExtResource("9_paving")
+shader_parameter/rock = ExtResource("10_rock")
+
+[node name="CrownTerrace" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("CourtyardSky")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-42, -34, 0)
+light_color = Color(1, 0.94, 0.83, 1)
+light_energy = 0.88
+shadow_enabled = true
+directional_shadow_max_distance = 100.0
+
+[node name="Terrain" type="StaticBody3D" parent="."]
+script = ExtResource("3_terrain")
+foundation_half_size = Vector2(42.65, 60.65)
+gate_positions_x = PackedFloat32Array(-16, 16)
+gate_front_z = 59.25
+gate_sill_height = -0.02
+
+[node name="Mesh" type="MeshInstance3D" parent="Terrain"]
+material_override = SubResource("GroundMaterial")
+
+[node name="Collision" type="CollisionShape3D" parent="Terrain"]
+
+[node name="Keep" parent="." instance=ExtResource("1_keep")]
+script = ExtResource("5_stonework")

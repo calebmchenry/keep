@@ -2,6 +2,9 @@ class_name KeepPlayer
 extends CharacterBody3D
 
 enum CharacterClass { WARRIOR, RANGER, CASTER }
+enum ControlRole { SOLO, HOST_BODY, REPLICA, LOCAL_VIEW }
+
+signal interaction_requested
 
 const CLASS_COLORS: Dictionary[CharacterClass, Color] = {
 	CharacterClass.WARRIOR: Color("e64444"),
@@ -46,6 +49,13 @@ const JUMP_CONTACT := 45.0 / 30.0
 @onready var camera_yaw: Node3D = $CameraYaw
 @onready var camera: Camera3D = $CameraYaw/CameraPitch/Camera3D
 
+var control_role := ControlRole.SOLO
+var network_move := Vector2.ZERO
+var network_speed_mode := 0
+var network_jump := false
+var network_dodge := Vector3.ZERO
+var network_steering := false
+
 var skills: PlayerSkills
 var progression: SkillProgression
 var orbit_held := false
@@ -64,6 +74,25 @@ var _interaction_target: NpcInteraction
 
 func _enter_tree() -> void:
 	skills = $Skills
+	if control_role != ControlRole.SOLO:
+		skills.local_input = false
+		skills.presentation_only = control_role != ControlRole.HOST_BODY
+		var local_view := control_role == ControlRole.LOCAL_VIEW
+		var view_camera: Camera3D = $CameraYaw/CameraPitch/Camera3D
+		view_camera.current = local_view
+		if not local_view:
+			var aim_node: ProjectileAim = $ProjectileAim
+			aim_node.camera = null
+			aim_node.target_marker = null
+			$CameraYaw.process_mode = Node.PROCESS_MODE_DISABLED
+		$SkillHUD.visible = local_view
+		$SkillHUD.process_mode = Node.PROCESS_MODE_INHERIT if local_view else Node.PROCESS_MODE_DISABLED
+		if control_role != ControlRole.HOST_BODY:
+			collision_layer = 0
+			collision_mask = ProjectileAim.WORLD_LAYER if local_view else 0
+			disable_mode = CollisionObject3D.DISABLE_MODE_KEEP_ACTIVE
+		if local_view:
+			$CombatHitbox.query_enabled = false
 	if progression == null:
 		var class_skills: Array[SkillDefinition]
 		match character_class:
@@ -78,6 +107,13 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	skill_movement.read_movement_input = movement_input
+	var passive := control_role in [ControlRole.REPLICA, ControlRole.LOCAL_VIEW]
+	if passive:
+		set_physics_process(false)
+	if control_role in [ControlRole.REPLICA, ControlRole.HOST_BODY]:
+		set_process(false)
+		set_process_unhandled_input(false)
 	_apply_class_color()
 	_prepare_body_animations()
 	if character_class == CharacterClass.RANGER:
@@ -105,6 +141,12 @@ func _apply_class_color() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	var use_network := control_role == ControlRole.HOST_BODY
+	var jump_edge := network_jump if use_network else Input.is_action_just_pressed(&"jump")
+	var dodge_edge := not network_dodge.is_zero_approx() if use_network else Input.is_action_just_pressed(&"dodge_roll")
+	var dodge_direction := network_dodge
+	network_jump = false
+	network_dodge = Vector3.ZERO
 	# Keep the last movement tick protected for attacks that resolve after movement.
 	resources.is_traversal_dodging = false
 	if resources.is_dead():
@@ -145,19 +187,17 @@ func _physics_process(delta: float) -> void:
 		resources.is_dodging = false
 		if not was_grounded:
 			animator.play_section(&"body/jump", JUMP_DESCENT, JUMP_CONTACT, 0.1)
-	if not resources.is_dodging and was_grounded and Input.is_action_just_pressed(&"dodge_roll"):
-		_start_dodge_roll()
+	if not resources.is_dodging and was_grounded and dodge_edge:
+		_start_dodge_roll(dodge_direction)
 	if resources.is_dodging:
 		_move_dodge_roll(delta, was_grounded)
 		return
 
-	var move_input := Input.get_vector(
-		&"strafe_left", &"strafe_right", &"move_forward", &"move_backward"
-	)
+	var move_input := movement_input()
 	var speed := move_speed
-	if Input.is_action_pressed(&"sprint"):
+	if (network_speed_mode == 2 if use_network else Input.is_action_pressed(&"sprint")):
 		speed = sprint_speed
-	elif Input.is_action_pressed(&"walk"):
+	elif (network_speed_mode == 1 if use_network else Input.is_action_pressed(&"walk")):
 		speed = walk_speed
 
 	var movement_basis := camera_yaw.global_basis if steer_held else facing.global_basis
@@ -166,7 +206,7 @@ func _physics_process(delta: float) -> void:
 	velocity.x = movement.x
 	velocity.z = movement.z
 
-	var jumped := was_grounded and Input.is_action_just_pressed(&"jump")
+	var jumped := was_grounded and jump_edge
 	if jumped:
 		velocity.y = jump_speed
 	elif not was_grounded:
@@ -176,8 +216,14 @@ func _physics_process(delta: float) -> void:
 	_animate_movement(delta, move_input, movement.length(), was_grounded, jumped)
 
 
+func movement_input() -> Vector2:
+	if control_role == ControlRole.HOST_BODY:
+		return network_move
+	return Input.get_vector(&"strafe_left", &"strafe_right", &"move_forward", &"move_backward")
+
+
 func _process(_delta: float) -> void:
-	_set_interaction_target(_nearest_interaction())
+	_set_interaction_target(null if resources.is_dead() else _nearest_interaction())
 
 
 func _nearest_interaction() -> NpcInteraction:
@@ -203,10 +249,18 @@ func _set_interaction_target(target: NpcInteraction) -> void:
 		target.set_prompt_visible(true)
 
 
-func _start_dodge_roll() -> void:
+func _start_dodge_roll(direction := Vector3.ZERO) -> void:
 	if not resources.try_spend(PlayerResources.Pool.STAMINA, dodge_stamina_cost):
 		return
 
+	_dodge_roll_direction = (dodge_aim_direction() if direction.is_zero_approx() else direction).normalized()
+	_dodge_roll_time = 0.0
+	resources.is_dodging = true
+	animator.speed_scale = 1.0
+	animator.play(&"body/dodge_roll", 0.05, DODGE_ROLL_PLAYBACK_RATE)
+
+
+func dodge_aim_direction() -> Vector3:
 	var viewport := get_viewport()
 	var cursor := viewport.get_mouse_position()
 	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -219,11 +273,7 @@ func _start_dodge_roll() -> void:
 	if direction.length_squared() < 0.0001:
 		direction = -camera_yaw.global_basis.z
 
-	_dodge_roll_direction = direction.normalized()
-	_dodge_roll_time = 0.0
-	resources.is_dodging = true
-	animator.speed_scale = 1.0
-	animator.play(&"body/dodge_roll", 0.05, DODGE_ROLL_PLAYBACK_RATE)
+	return direction.normalized()
 
 
 func _move_dodge_roll(delta: float, was_grounded: bool) -> void:
@@ -253,7 +303,7 @@ func _animate_movement(
 	delta: float, move_input: Vector2, intended_speed: float, was_grounded: bool, jumped: bool
 ) -> void:
 	var is_facing_cast := skills.active_skill != null and _face_cast_target()
-	if not is_facing_cast and (not move_input.is_zero_approx() or steer_held):
+	if not is_facing_cast and (not move_input.is_zero_approx() or steer_held or network_steering):
 		visual.rotation.y = rotate_toward(visual.rotation.y, 0.0, 16.0 * delta)
 
 	var skill_animation_ended := not _skill_animation.is_empty()
@@ -354,6 +404,8 @@ func _on_cast_interrupted(skill: SkillDefinition) -> void:
 
 
 func _on_died() -> void:
+	if control_role in [ControlRole.REPLICA, ControlRole.LOCAL_VIEW]:
+		return
 	velocity = Vector3.ZERO
 	resources.is_dodging = false
 	resources.is_traversal_dodging = false
@@ -385,7 +437,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"interact"):
 		var target := _nearest_interaction()
 		if target != null:
-			target.interact(self)
+			if control_role == ControlRole.LOCAL_VIEW:
+				interaction_requested.emit()
+			else:
+				target.interact(self)
 			get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton:
 		match event.button_index:

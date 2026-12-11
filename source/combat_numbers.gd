@@ -1,5 +1,7 @@
 extends Marker3D
 
+signal popup_presented(point: Vector3, text: String, kind: Kind, lane: Vector2)
+
 enum Kind { DAMAGE, HEALING, DODGE }
 
 const STYLES := {
@@ -38,10 +40,13 @@ func _show_popup(popup_text: String, kind: Kind) -> void:
 	_last_popup_ms = now
 
 	var viewport := get_viewport()
-	var parent := get_tree().current_scene
+	var parent := get_tree().get_first_node_in_group(&"coop_effects")
+	if parent == null:
+		parent = get_tree().current_scene
 	if parent == null or parent.get_viewport() != viewport:
 		parent = viewport
 	# Keep the popup in the world after the target moves, hides, or dies.
+	popup_presented.emit(global_position, popup_text, kind, lane)
 	_spawn_popup.call_deferred(parent, global_position, popup_text, kind, lane)
 
 

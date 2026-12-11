@@ -2,6 +2,9 @@ extends Node3D
 
 @export var defenders: Node3D
 
+var presentation_only := false
+var start_automatically := true
+
 @onready var _pickup: Area3D = $Pickup
 @onready var _crystal: Node3D = $Pickup/Crystal
 @onready var _lifetime: Timer = $Lifetime
@@ -11,12 +14,24 @@ extends Node3D
 @onready var _hint: Label = %Hint
 
 
+func _enter_tree() -> void:
+	if not start_automatically or presentation_only:
+		$SpawnTimer.autostart = false
+
+
 func _ready() -> void:
+	set_process(false)
+	if presentation_only:
+		return
 	$SpawnTimer.timeout.connect(_spawn)
 	_lifetime.timeout.connect(_expire)
 	_message_timer.timeout.connect(_banner.hide)
 	_pickup.body_entered.connect(_collect)
-	set_process(false)
+
+
+func start_schedule() -> void:
+	if not presentation_only:
+		$SpawnTimer.start()
 
 
 func _process(_delta: float) -> void:
@@ -80,3 +95,19 @@ func _show_result(message: String) -> void:
 	_title.text = message
 	_hint.hide()
 	_message_timer.start()
+
+
+
+func presentation_state() -> Array:
+	return [_pickup.visible, _pickup.global_position, _crystal.position.y, _crystal.rotation.y,
+		_banner.visible, _title.text, _hint.visible]
+
+
+func apply_presentation(state: Array) -> void:
+	_pickup.visible = state[0]
+	_pickup.global_position = state[1]
+	_crystal.position.y = state[2]
+	_crystal.rotation.y = state[3]
+	_banner.visible = state[4]
+	_title.text = state[5]
+	_hint.visible = state[6]

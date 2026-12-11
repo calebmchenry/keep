@@ -62,6 +62,8 @@ godot --path .
 2. Open **Project → Export**, click **Add…**, and create a preset for your target platform, such as **Windows Desktop** or **macOS**. Configure the preset and any platform-specific requirements shown by Godot.
 3. Select your preset and click **Export Project** to create a playable build. [Godot 4.7 export guide](https://docs.godotengine.org/en/4.7/tutorials/export/exporting_projects.html)
 
-## Multiplayer status
+## Private co-op
 
-**Defend the Keep** is currently single-player. Peer-to-peer co-op is planned in [Sprint 001](docs/sprints/SPRINT-001.md).
+Choose **Private Co-op** from the title screen to host and play with up to four friends. Join using the host's LAN or Tailscale IPv4 address and UDP port 7000. Everyone chooses a class, and the host starts when two to five players are in the lobby and everyone is ready. **Defend the Keep** opens the offline campaign.
+
+See the [co-op setup guide](docs/coop-playtest.md) and [Sprint 001 verification record](docs/sprints/SPRINT-001.md).

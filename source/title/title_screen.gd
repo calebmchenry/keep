@@ -4,6 +4,8 @@ const MAX_MODE_LIST_HEIGHT := 190.0
 
 @export var modes: Array[GameMode]
 
+var session_notice := ""
+
 @onready var _mode_list: VBoxContainer = %ModeList
 @onready var _mode_scroll: ScrollContainer = %ModeScroll
 @onready var _quit: Button = %Quit
@@ -12,6 +14,9 @@ const MAX_MODE_LIST_HEIGHT := 190.0
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if not session_notice.is_empty():
+		_status.text = session_notice
+		_status.show()
 	_quit.pressed.connect(get_tree().quit)
 	var first_button: Button
 	for mode in modes:

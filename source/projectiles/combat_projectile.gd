@@ -1,6 +1,9 @@
 class_name CombatProjectile
 extends Node3D
 
+signal warning_started(point: Vector3, radius: float, remaining: float)
+
+var presentation_scene: PackedScene
 var _origin: Vector3
 var _initial_velocity: Vector3
 var _acceleration: Vector3
@@ -32,6 +35,7 @@ func launch_at_ground(
 func warn_at_impact(radius: float) -> void:
 	if _landing_point.is_finite() and radius > 0.0:
 		_impact_warning = GroundImpactWarning.create(self, _landing_point, radius)
+		warning_started.emit(_landing_point, radius, _lifetime - _elapsed)
 
 
 func launch(
@@ -59,17 +63,24 @@ func launch(
 			if hitbox.resources == emitter.resources:
 				exclusions.append(hitbox.get_rid())
 		_sweep.exclude = exclusions
+	presentation_scene = visual
 	if visual != null:
 		add_child(visual.instantiate())
 	# Tick after character movement and keep flying independently of the caster.
 	process_physics_priority = 10
 	top_level = true
-	var world := emitter.get_tree().current_scene
+	var world := emitter.get_tree().get_first_node_in_group(&"coop_effects")
+	if world == null:
+		world = emitter.get_tree().current_scene
 	if world == null:
 		world = emitter.get_tree().root
 	world.add_child(self)
 	global_position = _origin
 	_face_velocity(initial_velocity)
+
+
+func flight_progress() -> float:
+	return _elapsed / maxf(_lifetime, 0.01)
 
 
 func _physics_process(delta: float) -> void:

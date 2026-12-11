@@ -36,7 +36,8 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	body_color = ROLE_COLORS[role]
 	super._ready()
-	resources.revived.connect(_on_revived)
+	if not presentation_only:
+		resources.revived.connect(_on_revived)
 	hitbox.display_name = Role.keys()[role].capitalize()
 	if role == Role.KING:
 		return

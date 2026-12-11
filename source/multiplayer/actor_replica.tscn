@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://source/multiplayer/actor_replica.gd" id="1"]
+
+[node name="PoseReplica" type="Node"]
+script = ExtResource("1")

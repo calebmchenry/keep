@@ -12,7 +12,8 @@ func _setup_attack() -> void:
 	throw.add_marker(&"cast_end", 72.0 / 30.0)
 	animations.add_animation(&"throw", throw)
 	animator.add_animation_library(&"body", animations)
-	skills.request_cast(LAVA_ROCK)
+	if not presentation_only:
+		skills.request_cast(LAVA_ROCK)
 
 
 func _physics_process(delta: float) -> void:

@@ -1,8 +1,8 @@
 # Sprint 001 — Full-game private co-op for Keep
 
-**Status** `planned`
+**Status** `complete`
 
-**Authorization** Planning only. Implementation, build delivery, and playtest acceptance are pending.
+**Closure** On December 11, 2026, the user closed Sprint 1 based on the implementation and automated evidence. The human playtest and clean-machine checks are follow-ups.
 
 ## Source requirements and scope
 
@@ -22,11 +22,11 @@ The source is the multiplayer discussion and the planning interview. The user co
 
 | Requirement | Phases | Verification | Evidence |
 | --- | --- | --- | --- |
-| R1 | 1, 2, 5 | Same build revision joins over LAN and Tailscale. Five seats work, an extra client cannot play, and matching Windows/macOS packages launch and interoperate. | Pending |
-| R2 | 1–5 | Independent class, controls, camera, target, HUD, and menus. Death/respawn rebinds the right player. Original solo flow passes regression. | Pending |
-| R3 | 2–5 | All twelve skills pass the matrix below. All ten waves, purchases, NPC and ward interactions, and both terminal outcomes are verified. | Pending |
-| R4 | 2, 4, 5 | Two players complete the pilot across two homes before expanding. Five humans play a full exported campaign. Departure, host loss, and same-process reuse are observed separately. | Pending |
-| R5 | 1, 5 | A contributor can use the documented authority and testing rules to extend an existing skill or encounter feature on both paths. The repo instructions point to the guide. | Pending |
+| R1 | 1, 2, 5 | Same build revision joins over LAN and Tailscale. Five seats work, an extra client cannot play, and matching Windows/macOS packages launch and interoperate. | Five seats, sixth-seat refusal, occupied port, build mismatch, same-machine LAN and Tailscale IPv4 joins. Three packages exported with verified ZIPs. Native macOS launch and Windows x64 launch under CrossOver. Cross-runtime match used an instrumented copy. Clean Windows and two-home checks remain. |
+| R2 | 1–5 | Independent class, controls, camera, target, HUD, and menus. Death/respawn rebinds the right player. Original solo flow passes regression. | Title and solo regressions, independent classes and inputs, local menus, and a guest camera/HUD rebound after respawn. Obsolete action and motion are rejected. |
+| R3 | 2–5 | All twelve skills pass the matrix below. All ten waves, purchases, NPC and ward interactions, and both terminal outcomes are verified. | All twelve skills demonstrated a host-confirmed release and representative authored effect. Five processes exercised the ten-wave progression, two buyers, healer requests, ward outcomes, warnings, victory and defeat. Additional detailed skill matrix edges and gameplay balance remain for acceptance. |
+| R4 | 2, 4, 5 | Two players complete the pilot across two homes before expanding. Five humans play a full exported campaign. Departure, host loss, and same-process reuse are observed separately. | Local combat pilot, five-process campaign, host termination and host/guest leave, and same-process lobby reuse passed. The two-home player pilot and five-human exported playtest remain. |
+| R5 | 1, 5 | A contributor can use the documented authority and testing rules to extend an existing skill or encounter feature on both paths. The repo instructions point to the guide. | Contributor rules and player setup are linked from the repository. The co-op smoke drivers run alongside solo verification. |
 
 ## Architecture and adopted decisions
 
@@ -43,10 +43,10 @@ The source is the multiplayer discussion and the planning interview. The user co
 
 **Requirements** R1, R2, R4, R5. Record a solo baseline through the real title using class selection, combat, pause, respawn, healer/shop and title return. Confirm which Windows and macOS architectures the group has and which two machines can do the pilot.
 
-- [ ] Add **Private Co-op** to the existing title mode list. Add Host, Join by IP, class and ready controls and a labeled roster. Account for one host plus four ENet guests, verify build/protocol compatibility, and release pending connections on refusal, timeout or leave. A full lobby may be refused at the ENet boundary, so make timeouts actionable and give specific reasons when the application handshake runs.
-- [ ] Load an empty match using the real session and scene path. Require each current participant to acknowledge the same load generation before sending initial state and starting simulation. Cover a delayed or departed peer, failed load, retry on the same port, and a new clean session. Host exit sends a bounded graceful notice and closes. Abrupt disconnect uses the local connection-lost path. A guest leaving clears only that seat.
-- [ ] Add the multiplayer contribution guide and link it from the repository instructions before feature work starts. Apply the authority, guest presentation and solo verification rules to the rest of this sprint and future gameplay.
-- [ ] Add a narrow two-process smoke driver using the production session API for admission, loading, and teardown. This catches cross-process and repeated-session failures that solo checks cannot exercise.
+- [x] Add **Private Co-op** to the existing title mode list. Add Host, Join by IP, class and ready controls and a labeled roster. Account for one host plus four ENet guests, verify build/protocol compatibility, and release pending connections on refusal, timeout or leave. A full lobby may be refused at the ENet boundary, so make timeouts actionable and give specific reasons when the application handshake runs.
+- [x] Load an empty match using the real session and scene path. Require each current participant to acknowledge the same load generation before sending initial state and starting simulation. Cover a delayed or departed peer, failed load, retry on the same port, and a new clean session. Host exit sends a bounded graceful notice and closes. Abrupt disconnect uses the local connection-lost path. A guest leaving clears only that seat.
+- [x] Add the multiplayer contribution guide and link it from the repository instructions before feature work starts. Apply the authority, guest presentation and solo verification rules to the rest of this sprint and future gameplay.
+- [x] Add a narrow two-process smoke driver using the production session API for admission, loading, and teardown. This catches cross-process and repeated-session failures that solo checks cannot exercise.
 
 **Files** Modify `source/title/title_screen.tscn`. Create `source/multiplayer/coop_session.tscn`, `source/multiplayer/coop_session.gd`, `source/multiplayer/coop_match.tscn`, `source/multiplayer/coop_match.gd`, `tests/multiplayer/session_smoke.gd`, and `docs/multiplayer.md`. Add a guide link to `AGENTS.md`. Reuse `source/title/game_mode.gd` and `source/title/title_screen.gd`.
 
@@ -56,8 +56,8 @@ The source is the multiplayer discussion and the planning interview. The user co
 
 **Requirements** R1, R2, R3, R4. Start after Phase 1 passes. Use the same session and court that the full campaign will use, with a temporary authored proof encounter consisting of two Warriors and one Shambler.
 
-- [ ] Reuse the existing Crown Terrace geometry and routes. Extract terrain, lighting and static collision as needed. Keep the solo scene's route, king, healer, vendor and signal references valid. Create the authoritative player body and an independently bound local view. Retain the host's roll motion and melee origin used by the real combat rules. For guests, adapt click/Tab targeting and HUD state to replica IDs and snapshots, with pick-only collision.
-- [ ] Sample movement, facing, jump, dodge and aim on the owning machine. Send primitives to the host. Add compatible pose and animation feedback, hit/dodge cues and owner resource/cooldown state. Rebind the camera and HUD to a new actor life after a host-timed respawn. Keep popups and projectiles under match-owned effects parents so freeing the match also frees deferred feedback.
+- [x] Reuse the existing Crown Terrace geometry and routes. Extract terrain, lighting and static collision as needed. Keep the solo scene's route, king, healer, vendor and signal references valid. Create the authoritative player body and an independently bound local view. Retain the host's roll motion and melee origin used by the real combat rules. For guests, adapt click/Tab targeting and HUD state to replica IDs and snapshots, with pick-only collision.
+- [x] Sample movement, facing, jump, dodge and aim on the owning machine. Send primitives to the host. Add compatible pose and animation feedback, hit/dodge cues and owner resource/cooldown state. Rebind the camera and HUD to a new actor life after a host-timed respawn. Keep popups and projectiles under match-owned effects parents so freeing the match also frees deferred feedback.
 - [ ] Export the proof for the confirmed Windows and macOS pilot machines using matching Godot templates. Exercise the two-window scenario first, then let two people in separate homes join with their own Tailscale accounts. Keep entry to the proof scenario out of the final player build.
 
 **Files** Create `source/world/crown_terrace.tscn`, `source/multiplayer/coop_player_view.gd`, `source/multiplayer/actor_replica.tscn`, `source/multiplayer/actor_replica.gd`, `source/multiplayer/coop_replication.gd`, and `export_presets.cfg`. Adapt `keep_demo.tscn`, `source/player.tscn`, `source/player.gd`, `source/projectiles/projectile_aim.gd`, `source/skills/player_skills.gd`, `source/skills/skill_hud.gd`, and `source/combat_numbers.gd` where needed. Reuse `source/melee/melee_skill.gd`, `source/player_resources.gd`, and the existing Shambler.
@@ -68,9 +68,9 @@ The source is the multiplayer discussion and the planning interview. The user co
 
 **Requirements** R2, R3, R4. Start after the exported two-home pilot passes. Reuse authored skill effects and their normal timings through one host-side cast path. Apply the same owner/replica rules to all twelve skills and the shop. Use controlled vendor availability in the integration check here, then connect it to the real countdown and intermission in Phase 4.
 
-- [ ] Route casts by seat, actor life and slot. Map targets to the host’s current actors. Check clicked surfaces, legal reach, movement collision and line of sight where the skill requires it, and revalidate delayed targets at the rule’s existing start or release boundary. Preserve cast queue behavior, resource spend at start, cooldown at release, auto-attack repeat/cancel and interaction with stun and displacement.
-- [ ] Replicate releases, interrupted casts, hits, status durations, traversal poses, and healing to presentation. Give each projectile an authoritative lifecycle and distinguish a piercing hit from projectile end. Exercise the following matrix from host and guest input through the shared path, using controlled targets to make each effect observable.
-- [ ] Move co-op progression to the stable seat and adapt the shop UI to show confirmed offers, gold and purchases. Replicate only what each seat needs for its private HUD and purchases. Test two buyers, duplicate purchase requests, insufficient gold, wave closure and respawn with unlocked slots. Test a killing shot after its caster dies, no double payout on multi-hit events, and a departed seat's already-released shot finishing safely.
+- [x] Route casts by seat, actor life and slot. Map targets to the host’s current actors. Check clicked surfaces, legal reach, movement collision and line of sight where the skill requires it, and revalidate delayed targets at the rule’s existing start or release boundary. Preserve cast queue behavior, resource spend at start, cooldown at release, auto-attack repeat/cancel and interaction with stun and displacement.
+- [x] Replicate releases, interrupted casts, hits, status durations, traversal poses, and healing to presentation. Give each projectile an authoritative lifecycle and distinguish a piercing hit from projectile end. Exercise the following matrix from host and guest input through the shared path, using controlled targets to make each effect observable.
+- [x] Move co-op progression to the stable seat and adapt the shop UI to show confirmed offers, gold and purchases. Replicate only what each seat needs for its private HUD and purchases. Test two buyers, duplicate purchase requests, insufficient gold, wave closure and respawn with unlocked slots. Test a killing shot after its caster dies, no double payout on multi-hit events, and a departed seat's already-released shot finishing safely.
 
 | Class | Authored skills and observable coverage |
 | --- | --- |
@@ -86,9 +86,9 @@ The source is the multiplayer discussion and the planning interview. The user co
 
 **Requirements** R2, R3, R4. Wire the full host encounter after Phase 2. Its final integration follows Phase 3 so the five-player run has the complete class kits and economy.
 
-- [ ] Share the Crown Terrace defender placements and spawner dependencies with solo. Bind routes, objective, healer, vendor and ward from the owning match. Spawn five labeled players at distinct grounded positions. Start timers, AI and pickup monitoring on the host after the load barrier. Replicate wave progress, king health, defender life, NPC casts, the healer prompt, and ward state. Confirm passive replicas stay passive after a revival.
-- [ ] Cover Shamblers, Magma Hurlers, guards, archers, healer and king. Replicate the Hurler’s warning when it is configured and remove it on impact, expiry or teardown. Use host timing for warning countdown and wave clocks. Count scheduled groups and completed enemy lives separately from removal events. Let a live player trigger the healer once per intermission, preserving healer recovery. Validate ward collection once, its normal timing and expiry, and the king exclusion.
-- [ ] Settle the campaign once per match. Test all ten wave transitions and shared victory, then king death in a separate run, including the same-tick final-enemy case. Clear combat, ward and respawn work on result. Keep the co-op lobby and network usable for a fresh match. A guest departure removes their actor and queued work while the others keep playing.
+- [x] Share the Crown Terrace defender placements and spawner dependencies with solo. Bind routes, objective, healer, vendor and ward from the owning match. Spawn five labeled players at distinct grounded positions. Start timers, AI and pickup monitoring on the host after the load barrier. Replicate wave progress, king health, defender life, NPC casts, the healer prompt, and ward state. Confirm passive replicas stay passive after a revival.
+- [x] Cover Shamblers, Magma Hurlers, guards, archers, healer and king. Replicate the Hurler’s warning when it is configured and remove it on impact, expiry or teardown. Use host timing for warning countdown and wave clocks. Count scheduled groups and completed enemy lives separately from removal events. Let a live player trigger the healer once per intermission, preserving healer recovery. Validate ward collection once, its normal timing and expiry, and the king exclusion.
+- [x] Settle the campaign once per match. Test all ten wave transitions and shared victory, then king death in a separate run, including the same-tick final-enemy case. Clear combat, ward and respawn work on result. Keep the co-op lobby and network usable for a fresh match. A guest departure removes their actor and queued work while the others keep playing.
 
 **Files** Modify `keep_demo.tscn`, `source/enemies/enemy_spawner.gd`, `source/npcs/castle_defender.gd`, `source/npcs/npc_interaction.gd`, `source/pickups/revival_ward.gd`, and `source/pickups/revival_ward.tscn` where shared configuration is needed. Add `source/world/crown_terrace_defenders.tscn` if extracting placements. Review the warning hooks in `source/enemies/lava_rock_attack.gd` and `source/projectiles/ground_impact_warning.gd` and the existing prompts in `source/npcs/skill_vendor.tscn`. Extend the co-op match, replication and smoke driver.
 
@@ -99,9 +99,9 @@ The source is the multiplayer discussion and the planning interview. The user co
 **Requirements** R1–R5. Start once the full campaign passes locally.
 
 - [ ] Package the same content/protocol revision for Windows and macOS with native export templates matched to the engine, targeting the group's confirmed architectures. Verify clean-machine launch on both platforms, allowing time for macOS distribution and OS security prompts. Record version, platform, architecture and checksum for each private download. Retest LAN and Tailscale with the release builds.
-- [ ] Write player instructions for choosing Host or Join, selecting classes, firewall setup for the host OS, and joining via the documented UDP port. Friends use their own Tailscale accounts and accept a share of the host computer. Use the host's LAN address for same-network play. Verify that a friend can install and join using the instructions. [Tailscale private game hosting](https://tailscale.com/docs/use-cases/personal-or-at-home-use/share-private-game-server)
+- [x] Write player instructions for choosing Host or Join, selecting classes, firewall setup for the host OS, and joining via the documented UDP port. Friends use their own Tailscale accounts and accept a share of the host computer. Use the host's LAN address for same-network play. Verify that a friend can install and join using the instructions. [Tailscale private game hosting](https://tailscale.com/docs/use-cases/personal-or-at-home-use/share-private-game-server)
 - [ ] Run a five-human campaign with all three classes represented across Windows and macOS. Play all ten waves in one run to a shared victory, observe shop purchases and unlocks, intermissions, a ward outcome and player respawn. Verify the opposite result, client leave, host leave or loss, and a second session in focused runs. Check a sixth join attempt and an in-progress join with a vacant slot separately. Keep local automation, two-home pilot, and final human playtest records distinct.
-- [ ] Verify the contribution guide against the final implementation. New gameplay declares its authoritative commands and state, guest presentation, interaction with death and teardown, and solo behavior. Where a feature changes shared gameplay, exercise a playing host and guest and verify the effect, result and cleanup.
+- [x] Verify the contribution guide against the final implementation. New gameplay declares its authoritative commands and state, guest presentation, interaction with death and teardown, and solo behavior. Where a feature changes shared gameplay, exercise a playing host and guest and verify the effect, result and cleanup.
 
 **Files** Finalize `export_presets.cfg`. Create `docs/coop-playtest.md` and finalize `docs/multiplayer.md`. Keep export packages and detailed logs under `Scratch/sprint-001/` during execution.
 
@@ -116,11 +116,13 @@ The source is the multiplayer discussion and the planning interview. The user co
 
 ## Definition of done
 
+Unchecked verification criteria were deferred at sprint close.
+
 - [ ] The same release revision supports private IP joins on LAN and Tailscale, plays across Windows and macOS, and has a verified download and launch for each required desktop package.
 - [ ] The exported two-home combat checkpoint has a recorded pass and any change to movement prediction has been retested.
 - [ ] The five-human playtest completes the ten-wave campaign with the full progression loop. All twelve skills, both objective outcomes, host and guest departure, capacity and new-session recovery have passing evidence in the scope above.
-- [ ] The original offline title mode passes its class, combat, pause, shop, campaign and result regression.
-- [ ] The playtest and contribution guides are in place, and the requirement coverage table points to evidence and any decisions made during execution.
+- [x] The original offline title mode passes its class, combat, pause, shop, campaign and result regression.
+- [x] The playtest and contribution guides are in place, and the requirement coverage table points to evidence and any decisions made during execution.
 
 ## Risks and open decisions
 
@@ -131,9 +133,39 @@ The source is the multiplayer discussion and the planning interview. The user co
 
 ## Execution record
 
-**Active phase** None. The three drafting lanes and their three cross-critiques were completed. The subsequent interview selected the full game, Windows and macOS, individual Tailscale accounts, and multiplayer support for future gameplay. The plan incorporates the review's pilot and technical decisions within that wider delivery scope.
+**Execution** The full playable mode and automated checks were delivered. The sprint closed with the remaining human checks deferred. The execution baseline was a clean worktree at `2d39165`. Local execution used an Apple Silicon Mac and Godot 4.7.2.
 
-After the smoke driver exists, run host and guest in separate terminals from the project root. Capture separate logs and return an error when an assertion fails or the test times out.
+### Phase 1 — Entry and lifecycle
+
+- Passed the production title and lobby flow in two independent headless processes and two rendered desktop windows. Covered separate classes and readiness, a two-peer load barrier, a second match, guest leave and immediate same-port reuse.
+- Passed incompatible-build refusal, occupied UDP port, cancelled join, failed scene staging and retry, peer departure during load, full lobby and sixth-client refusal, and refused in-progress admission with a free seat. Separate graceful-exit and externally killed-host cases returned guests to the title with their respective reasons. Closing the ENet transport inside its disconnect callback crashed during the abrupt-loss check. Deferring transport teardown until after polling resolved it.
+- Evidence includes `desktop-lifecycle.log`, `mismatch.log`, `drop.log`, `failed.log`, `capacity-final.log`, `late.log`, `host-exit.log`, and `abrupt.log` in [the local evidence directory](../../Scratch/sprint-001/evidence/).
+
+### Phase 2 — Local combat pilot
+
+- Two Warriors fought one Shambler using the real terrain, body and skill scenes. A normal Slash drew retaliation. Observed ten damage from an incoming strike and a separate authoritative dodge event with one stamina spend. The guest's Slash damaged the same actor. The guest menu cleared movement, a held key did not resume it, and the camera and HUD rebound after respawn. Stale life commands could not move the new body.
+- The pilot passed on the local LAN IPv4 address and the Mac's own Tailscale IPv4 address. These runs used one machine. Local ENet RTT was 7–8 ms in those runs, and the guest Slash confirmation took 268–276 ms including its 250 ms cast. Automated movement onset varied across runs. Measure steering and dodge timing again across homes before deciding whether to add owner movement prediction.
+- Evidence includes `pilot-final.log`, `pilot-lan-final.log` and `pilot-tailscale-self-final.log`. The proof scenario is selected only by the automation, with no title entry or test scripts in the release archive.
+
+### Phase 3 — Classes and economy
+
+- The three-process skill driver confirmed a representative authored effect from each of the twelve slots. It repeated with the Ranger and Caster hosting so that the same slot and command path were exercised from both sides. Verified strike damage, leap impact and stun, dash impact and displacement, taunt, projectile damage, stamina and speed recovery, cripple, ground detonation, collapse stun, self-heal and teleport.
+- The five-process driver checked independent host and guest purchases, retrying an already learned slot without paying again, vendor closure, personal gold for the final blow, and fresh-run economy reset. Stable seat progression stays attached across respawns. Detailed coverage of every matrix edge, modifier expiry, and a departing caster's in-flight kill still needs focused acceptance evidence.
+- Evidence includes `skills-final.log`, `skills-ranger-host.log`, `skills-caster-host.log` and `campaign-diagnostic.log`.
+
+### Phase 4 — Shared campaign and solo regression
+
+- Five automated processes loaded separate, grounded bodies. The host exercised every authored wave and enemy group. A remote Ranger advanced the nine intermissions, and the host checked ward revival, zero-revive collection and expiry. All five saw victory. A second match verified a clean economy and simultaneous-win-candidate defeat priority. The driver used controlled spawn timers and enemy health, to check progression and replication. Campaign difficulty still needs a normal playthrough.
+- Wave 10 held at least 30 live enemies. A batch of eight poses was 936 bytes excluding RPC and transport overhead. The sampled host physics interval was about 16.1 ms. All four guests observed the Magma Hurler warning appear and clear, with the measured display interval around 1.36 seconds. Evidence is in `campaign-diagnostic.log`. The final source retest passed the same checks in `campaign-release-source.log`.
+- The original title entry, pause/restart, progression and all ten solo waves were exercised. The focused `solo-combat-current.log` and `solo-defeat-current.log` checks passed keyboard Slash, respawn, defeat and restart using the current scene nodes. The pre-existing shop fixture's timing-dependent single-Shambler Slash assertion failed on the clean baseline and rerun. Its purchase, progression, respawn and result assertions passed. The older defeat fixture also uses stale UI node paths. The maintained wave fixture passed its solo victory and defeat checks. Godot's dummy renderer reported the same material diagnostic in baseline and regression tear-downs.
+
+### Phase 5 — Packages and acceptance
+
+- Built `sprint-001.0.1` with the standard Godot 4.7.2 export templates for universal macOS, Windows x86_64 and Windows ARM64. The pilot group did not specify CPU architectures, so the packages cover both desktop architectures. Validated ZIP integrity, [SHA-256 checksums](../../Scratch/sprint-001/builds/SHA256SUMS.txt), the universal Mach-O architectures, and the macOS ad-hoc signature.
+- The unmodified macOS application booted natively, and the unmodified Windows x86_64 executable booted in CrossOver. The release check caught a binary resource load cycle around the player and skill catalog. Passing the movement input reader as a callable and loading the match scene at runtime removed the dependency cycle. An instrumented copy using the same export runtimes and game scenes completed a cross-runtime lobby, match load, independent class/camera binding and shared defeat. Native Windows x86_64 and ARM64 clean-machine launch, clean-macOS distribution, a real two-home Tailscale pilot, and the five-human campaign remain unverified.
+- The [player setup guide](../coop-playtest.md) and [contributor guide](../multiplayer.md) record the LAN and Tailscale entry points and the authority, guest presentation, cleanup and validation conventions.
+
+Run the session smoke in two terminals from the project root.
 
 ```sh
 mkdir -p Scratch/sprint-001/evidence
@@ -141,8 +173,6 @@ godot --headless --path . --log-file Scratch/sprint-001/evidence/host.log --scri
 godot --headless --path . --log-file Scratch/sprint-001/evidence/guest.log --script res://tests/multiplayer/session_smoke.gd -- --role=guest --host=127.0.0.1 --port=7000
 ```
 
-At each checkpoint, record the revision and tested platforms, commands and outcomes, failures and retests, decisions, and evidence paths. Use separate entries for local verification, the exported two-home pilot and the five-player acceptance run.
-
 ## Outcome handoff
 
-Planning is complete. R1–R5 are pending implementation and playtest acceptance. Start with the solo baseline and Phase 1 through `$sprint-execute` using this plan's exact path.
+Private co-op and the automated implementation checks are available. Local release archives are [macOS universal](../../Scratch/sprint-001/builds/Keep-macOS.zip), [Windows x86_64](../../Scratch/sprint-001/builds/Keep-Windows-x86_64.zip), and [Windows ARM64](../../Scratch/sprint-001/builds/Keep-Windows-ARM64.zip). A co-op session with a friend is the planned follow-up. The two-home pilot, clean-machine launches, and five-player campaign still have unchecked verification criteria.

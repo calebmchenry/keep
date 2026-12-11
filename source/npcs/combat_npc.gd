@@ -17,15 +17,29 @@ const DEATH := &"death/mixamo_com"
 @onready var aim: ProjectileAim = $ProjectileAim
 @onready var skills: PlayerSkills = $Skills
 
+var presentation_only := false
 var _cast_target: CombatHitbox
 var _cast_animation: StringName
 
 
+func configure_replica() -> void:
+	presentation_only = true
+	collision_layer = 0
+	collision_mask = 0
+	$Skills.presentation_only = true
+	$Skills.local_input = false
+
+
 func _ready() -> void:
 	for mesh: MeshInstance3D in $Visual/YBot.find_children("*", "MeshInstance3D", true, false):
-		var material := mesh.get_active_material(0).duplicate() as BaseMaterial3D
+		var original := mesh.get_active_material(0)
+		if original == null:
+			continue
+		var material := original.duplicate() as BaseMaterial3D
 		material.albedo_color = body_color if mesh.name == &"Alpha_Surface" else body_color.darkened(0.55)
 		mesh.set_surface_override_material(0, material)
+	if presentation_only:
+		set_physics_process(false)
 	skills.set_process_input(false)
 	skills.set_process_unhandled_input(false)
 	skills.cast_started.connect(_on_cast_started)

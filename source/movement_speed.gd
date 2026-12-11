@@ -54,3 +54,11 @@ func effective_speed(base_speed: float) -> float:
 			return 0.0
 		speed *= modifier.multiplier
 	return minf(speed, maxf(max_speed, 0.0))
+
+
+func slow_time_remaining() -> float:
+	var remaining := 0.0
+	for modifier: Modifier in _modifiers.values():
+		if modifier.multiplier < 1.0:
+			remaining = maxf(remaining, modifier.remaining)
+	return remaining

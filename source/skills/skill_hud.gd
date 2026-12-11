@@ -57,6 +57,11 @@ func _process(delta: float) -> void:
 		_target.text = "%s  %.0f/%.0f" % [
 			target.display_name, target.resources.health, target.resources.max_health,
 		]
+		var conditions := target.current_conditions()
+		var names := ["Stunned", "Slowed", "Taunted"]
+		for index in names.size():
+			if conditions[index] > 0.0:
+				_target.text += "  ·  %s %.1fs" % [names[index], conditions[index]]
 
 	for slot in _slot_views.size():
 		var skill := skills.loadout[slot] if slot < skills.loadout.size() else null

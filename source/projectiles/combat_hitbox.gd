@@ -8,6 +8,10 @@ const LAYER := 4
 @export var resources: PlayerResources
 @export var actor: CharacterBody3D
 
+var query_enabled := true
+# Negative components indicate an authoritative or solo actor.
+var presented_conditions := -Vector3.ONE
+
 
 static func hostiles_in_radius(
 	origin: Node3D, center: Vector3, radius: float, source: PlayerResources
@@ -27,7 +31,8 @@ static func hostiles_in_radius(
 
 
 func _ready() -> void:
-	add_to_group(GROUP)
+	if query_enabled:
+		add_to_group(GROUP)
 	monitoring = false
 	monitorable = true
 	collision_mask = 0
@@ -35,7 +40,7 @@ func _ready() -> void:
 		resources.health_changed.connect(_on_health_changed)
 		if not resources.is_node_ready():
 			resources.ready.connect(_sync_collision_layer, CONNECT_ONE_SHOT)
-	collision_layer = LAYER if is_damageable() else 0
+	collision_layer = LAYER if query_enabled and is_damageable() else 0
 
 
 func is_damageable() -> bool:
@@ -51,6 +56,21 @@ func can_be_helped_by(source: PlayerResources) -> bool:
 		and source.team != PlayerResources.Team.NEUTRAL and resources.team == source.team
 
 
+func current_conditions() -> Vector3:
+	if presented_conditions.x >= 0.0:
+		return presented_conditions
+	var displacement := actor.get_node_or_null("DisplacementReceiver") as DisplacementReceiver if is_instance_valid(actor) else null
+	var speed := actor.get_node_or_null("MovementSpeed") as MovementSpeed if is_instance_valid(actor) else null
+	var taunt_time := 0.0
+	if is_instance_valid(actor) and actor.has_method("taunt_time_remaining"):
+		taunt_time = actor.call("taunt_time_remaining")
+	return Vector3(
+		displacement.stun_time_remaining() if displacement != null else 0.0,
+		speed.slow_time_remaining() if speed != null else 0.0,
+		taunt_time
+	)
+
+
 func get_aim_velocity() -> Vector3:
 	return actor.get_real_velocity() if is_instance_valid(actor) else Vector3.ZERO
 
@@ -64,4 +84,4 @@ func _on_health_changed(_current: float, _maximum: float) -> void:
 
 
 func _sync_collision_layer() -> void:
-	set_deferred(&"collision_layer", LAYER if is_damageable() else 0)
+	set_deferred(&"collision_layer", LAYER if query_enabled and is_damageable() else 0)

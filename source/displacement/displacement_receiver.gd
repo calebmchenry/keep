@@ -64,6 +64,10 @@ func is_movement_locked() -> bool:
 	return _stun_remaining > 0.0
 
 
+func stun_time_remaining() -> float:
+	return _stun_delay + _stun_remaining
+
+
 ## Call once per physics tick after setting the character's own movement and gravity.
 func move_character(delta: float) -> void:
 	if is_movement_locked():

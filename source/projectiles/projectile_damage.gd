@@ -108,6 +108,14 @@ func detonate(
 
 
 func _show_blast(parent: Node, point: Vector3) -> void:
+	var effects := parent.get_tree().get_first_node_in_group(&"coop_effects")
+	if effects != null:
+		effects.get_parent().present_blast(point, blast_radius)
+	else:
+		draw_blast(parent, point, blast_radius)
+
+
+static func draw_blast(parent: Node, point: Vector3, radius: float) -> void:
 	var ring := TorusMesh.new()
 	ring.inner_radius = 0.88
 	ring.outer_radius = 1.0
@@ -125,6 +133,6 @@ func _show_blast(parent: Node, point: Vector3) -> void:
 	flash.global_position = point + Vector3.UP * 0.08
 	flash.scale = Vector3(0.25, 1.0, 0.25)
 	var tween := flash.create_tween().set_parallel()
-	tween.tween_property(flash, ^"scale", Vector3(blast_radius, 1.0, blast_radius), 0.26)
+	tween.tween_property(flash, ^"scale", Vector3(radius, 1.0, radius), 0.26)
 	tween.tween_property(material, ^"albedo_color:a", 0.0, 0.26).set_delay(0.08)
 	tween.chain().tween_callback(flash.queue_free)

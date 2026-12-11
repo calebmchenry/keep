@@ -25,6 +25,9 @@ const MAX_ATTACK_SPEED := 2.0
 @export var loadout: Array[SkillDefinition]
 ## Continue auto-attacking only while the original target stays selected and in range.
 @export var require_auto_attack_target := false
+
+var local_input := true
+var presentation_only := false
 @export_range(0.0, 1.0, 0.01, "suffix:s") var queue_window := 0.35
 
 var auto_attack_skill: SkillDefinition:
@@ -88,10 +91,17 @@ var _attack_speed_modifiers: Dictionary[StringName, AttackSpeedModifier] = {}
 
 
 func _ready() -> void:
+	if not local_input or presentation_only:
+		set_process_input(false)
+		set_process_unhandled_input(false)
+	if presentation_only:
+		set_physics_process(false)
+		return
 	resources.died.connect(_on_died)
 	if require_auto_attack_target and aim != null:
 		aim.target_changed.connect(_validate_auto_attack_target)
-	get_window().focus_exited.connect(_cancel_ground_targeting)
+	if local_input:
+		get_window().focus_exited.connect(_cancel_ground_targeting)
 
 
 func _input(event: InputEvent) -> void:
@@ -200,7 +210,30 @@ func lock_casting(duration: float) -> void:
 
 ## Returns true if the skill starts, takes the queue slot, or enables auto-attack.
 func request_cast(skill: SkillDefinition) -> bool:
-	return _request_cast(skill, aim.ground_point if aim != null else Vector3.INF)
+	return request_cast_at(skill, aim.ground_point if aim != null else Vector3.INF)
+
+
+func request_cast_at(skill: SkillDefinition, point: Vector3) -> bool:
+	return not presentation_only and _request_cast(skill, point)
+
+
+func clear_player_input() -> void:
+	_cancel_ground_targeting()
+	_queued_skill = null
+	_auto_attack_skill = null
+	_auto_attack_target = null
+	if _active_skill != null and _active_skill.auto_attack and not _active_free_swing:
+		_interrupt_cast()
+
+
+func apply_owner_state(cooldowns: Array, active: int, queued: int, repeating: int) -> void:
+	for slot in loadout.size():
+		var skill := loadout[slot]
+		if skill != null:
+			_cooldown_ends[skill] = _clock + float(cooldowns[slot])
+	_active_skill = loadout[active] if active >= 0 else null
+	_queued_skill = loadout[queued] if queued >= 0 else null
+	_auto_attack_skill = loadout[repeating] if repeating >= 0 else null
 
 
 func _request_cast(skill: SkillDefinition, ground_point: Vector3) -> bool:

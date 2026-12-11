@@ -155,3 +155,11 @@ func _set_spirit(value: float) -> void:
 
 func _valid_amount(amount: float) -> float:
 	return maxf(amount, 0.0) if is_finite(amount) else 0.0
+
+
+func apply_presented_pools(new_health: float, new_stamina: float, new_spirit: float) -> void:
+	if new_health != _health:
+		_health = new_health
+		health_changed.emit(_health, max_health)
+	_stamina = new_stamina
+	_spirit = new_spirit

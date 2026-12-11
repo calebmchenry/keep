@@ -14,6 +14,7 @@ const DASH_KNOCKBACK_TIME := 0.5
 @export var facing: Node3D
 
 var heading := Vector3.ZERO
+var read_movement_input: Callable
 
 @onready var _body := get_parent() as CharacterBody3D
 var _leap_impact: ProjectileDamage
@@ -44,7 +45,9 @@ func can_start() -> bool:
 
 
 func dash_direction() -> Vector3:
-	var input := Input.get_vector(&"strafe_left", &"strafe_right", &"move_forward", &"move_backward")
+	var input: Vector2 = read_movement_input.call() if read_movement_input.is_valid() else Input.get_vector(
+		&"strafe_left", &"strafe_right", &"move_forward", &"move_backward"
+	)
 	if input.is_zero_approx():
 		return -facing.global_basis.z
 	return (facing.global_basis * Vector3(input.x, 0.0, input.y)).normalized()

@@ -29,8 +29,9 @@ func _setup_attack() -> void:
 	var animations := AnimationLibrary.new()
 	animations.add_animation(&"strike", LocomotionAnimation.in_place_animation(ATTACK_LIBRARY))
 	animator.add_animation_library(&"body", animations)
-	resources.damaged_by.connect(_on_damaged_by)
-	skills.request_cast(ATTACK)
+	if not presentation_only:
+		resources.damaged_by.connect(_on_damaged_by)
+		skills.request_cast(ATTACK)
 
 
 func _physics_process(delta: float) -> void:
@@ -65,6 +66,10 @@ func _physics_process(delta: float) -> void:
 func taunt(target: CombatHitbox, duration: float) -> void:
 	_taunt_target = target
 	_taunt_time = duration
+
+
+func taunt_time_remaining() -> float:
+	return maxf(_taunt_time, 0.0) if is_instance_valid(_taunt_target) else 0.0
 
 
 func _get_taunt_target(delta: float) -> CombatHitbox:

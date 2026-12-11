@@ -2,6 +2,9 @@ class_name SkillShop
 extends CanvasLayer
 
 signal close_requested
+signal purchase_requested(slot: int)
+
+var confirm_remotely := false
 
 @onready var _gold: Label = %Gold
 @onready var _offers: VBoxContainer = %Offers
@@ -16,8 +19,14 @@ func _ready() -> void:
 
 
 func open(progression: SkillProgression) -> void:
-	if _progression == null:
+	if _progression != progression:
+		if _progression != null:
+			_progression.gold_changed.disconnect(_on_gold_changed)
+			for row in _offers.get_children():
+				row.queue_free()
+			_buy_buttons.clear()
 		_progression = progression
+		_progression.gold_changed.connect(_on_gold_changed)
 		for slot in range(1, _progression.offers.size()):
 			_add_offer(slot, _progression.offers[slot])
 	_refresh_offers()
@@ -65,7 +74,11 @@ func _add_offer(slot: int, skill: SkillDefinition) -> void:
 
 
 func _buy_skill(slot: int) -> void:
-	if visible and _progression.buy(slot):
+	if not visible:
+		return
+	if confirm_remotely:
+		purchase_requested.emit(slot)
+	elif _progression.buy(slot):
 		_refresh_offers()
 		_close.grab_focus()
 
@@ -78,3 +91,7 @@ func _refresh_offers() -> void:
 		var owned := _progression.loadout[slot] != null
 		buy.text = "Learned" if owned else "Buy · %d gold" % SkillProgression.GOLD_PRICES[slot]
 		buy.disabled = not _progression.can_buy(slot)
+
+
+func _on_gold_changed(_total: int) -> void:
+	_refresh_offers()
